@@ -1,0 +1,9 @@
+Eigene Bilder für ds_polizei
+============================
+
+Logo / Abzeichen   ->  z. B. html/img/logo.png        Config.OrgLogo     = 'img/logo.png'
+Desktop-Hintergrund ->  z. B. html/img/hintergrund.jpg Config.MDT.wallpaper = 'img/hintergrund.jpg'
+Kartenbild Live-Map ->  html/img/map.jpg (siehe README, Abschnitt "Kartenbild für die Live-Map")
+
+Unterstützt: .png, .jpg, .webp, .svg. Ohne eigenes Logo wird der eingebaute Polizeistern verwendet,
+ohne Hintergrundbild das Design "Polizeiblau".

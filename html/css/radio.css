@@ -1,0 +1,66 @@
+/* Handfunkgerät */
+#radio {
+    position: absolute; right: 4vw; bottom: 3vh; width: 236px;
+    font-family: var(--font); color: #d8dde4;
+    animation: radio-in .25s cubic-bezier(.2,.8,.2,1);
+    filter: drop-shadow(0 24px 40px rgba(0,0,0,.6));
+}
+@keyframes radio-in { from { transform: translateY(40px); opacity: 0; } }
+.r-antenna { position: absolute; left: 34px; top: -120px; width: 26px; height: 136px; border-radius: 13px 13px 4px 4px; background: linear-gradient(90deg, #1b1d20, #34383e 45%, #17191c); }
+.r-knob { position: absolute; left: 82px; top: -34px; width: 44px; height: 44px; border-radius: 50%; background: repeating-conic-gradient(#2a2d32 0 8deg, #3a3e45 8deg 16deg); box-shadow: inset 0 0 0 5px #1d1f23; cursor: ns-resize; }
+.r-ptt { position: absolute; right: 26px; top: -22px; width: 74px; height: 30px; border-radius: 8px 8px 3px 3px; background: linear-gradient(#ff6a2b, #d4430e); color: #fff; font-weight: 700; font-size: 13px; letter-spacing: .06em; box-shadow: inset 0 -3px 0 rgba(0,0,0,.25); }
+.r-ptt:hover { filter: brightness(1.1); }
+.r-body {
+    position: relative; border-radius: 26px 26px 34px 34px; padding: 16px 16px 18px;
+    background: linear-gradient(170deg, #3b3f46 0%, #24272c 35%, #1b1d21 100%);
+    box-shadow: inset 0 0 0 2px #4a4f57, inset 0 2px 0 rgba(255,255,255,.12);
+}
+.r-speaker { height: 46px; margin: 0 8px 12px; border-radius: 10px; background: radial-gradient(circle, #0d0e10 1.6px, transparent 2px) 0 0/8px 8px, #232529; }
+
+.r-lcd {
+    height: 132px; border-radius: 8px; padding: 8px 10px; position: relative; overflow: hidden;
+    background: linear-gradient(#f4b63b, #e29a17); color: #2a1b00;
+    box-shadow: inset 0 0 0 3px #111, inset 0 6px 14px rgba(0,0,0,.25);
+    font-family: var(--font-cond);
+}
+.r-lcd.off { background: #2b2a26; }
+.r-lcd.off * { visibility: hidden; }
+.lcd-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; opacity: .85; }
+.lcd-ch { font-size: 44px; font-weight: 700; line-height: 1; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.lcd-name { font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lcd-status { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 15px; font-weight: 700; }
+.lcd-fms { display: inline-grid; place-items: center; width: 22px; height: 20px; background: #2a1b00; color: #f4b63b; border-radius: 3px; }
+.lcd-cs { margin-left: auto; font-weight: 600; opacity: .8; }
+.lcd-flash { position: absolute; inset: 0; background: #2a1b00; color: #f4b63b; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 10px; animation: lcd-blink .5s steps(2) 3; }
+.lcd-flash b { font-size: 34px; line-height: 1; }
+.lcd-flash span { font-size: 15px; margin-top: 6px; line-height: 1.2; }
+@keyframes lcd-blink { 50% { background: #f4b63b; color: #2a1b00; } }
+
+.r-nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 12px 0 10px; }
+.r-nav button { height: 30px; border-radius: 15px; background: #2f3238; color: #c9ced6; font-size: 12px; box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 2px 0 #121316; }
+.r-nav button:active { transform: translateY(1px); box-shadow: none; }
+.r-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+.r-keys button {
+    height: 44px; border-radius: 9px; background: linear-gradient(#383c43, #2b2e33); color: #eef1f4;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 2px 0 #111214;
+}
+.r-keys button:active { transform: translateY(1px); box-shadow: inset 0 1px 0 rgba(255,255,255,.1); }
+.r-keys b { font-family: var(--font-cond); font-size: 20px; font-weight: 700; }
+.r-keys small { font-size: 9.5px; color: #9aa3ae; margin-top: 3px; white-space: nowrap; }
+.r-keys button.cur { background: linear-gradient(#4a6a96, #35517a); }
+.r-keys button.cur small { color: #dce8fa; }
+.r-bottom { display: flex; gap: 8px; margin-top: 12px; }
+.r-power { width: 44px; height: 32px; border-radius: 8px; background: #2f3238; color: #ff7b6e; }
+.r-close { flex: 1; height: 32px; border-radius: 8px; background: #2f3238; font-size: 13px; color: #c9ced6; }
+
+/* Mini-Anzeige, wenn das Gerät weggesteckt ist */
+#radioHud {
+    position: absolute; right: 18px; bottom: 260px; display: flex; align-items: center; gap: 8px;
+    padding: 6px 8px 6px 12px; border-radius: 6px; background: rgba(9,20,38,.82); color: #e8edf4;
+    font-family: var(--font-cond); font-weight: 600; font-size: 15px;
+}
+#radioHud i { color: #f4b63b; }
+#radioHud .hud-status { min-width: 22px; height: 22px; border-radius: 4px; display: grid; place-items: center; color: #0b1626; font-weight: 700; }
+#radioHud.ping { animation: hud-ping .5s steps(2) 4; }
+@keyframes hud-ping { 50% { background: rgba(244,182,59,.9); color: #2a1b00; } }

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>ds_polizei – Kartenkacheln erstellen</title>
+<style>
+    :root { --bg: #0d1726; --card: #15233a; --line: #26385a; --ink: #e6edf7; --mute: #93a4bf; --accent: #2f7bff; --ok: #2fbf71; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, 'Segoe UI', sans-serif; display: grid; place-items: center; min-height: 100vh; padding: 24px; }
+    .card { width: 640px; max-width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 28px; box-shadow: 0 20px 50px rgba(0, 0, 0, .4); }
+    h1 { font-size: 22px; margin-bottom: 6px; }
+    p { color: var(--mute); margin-bottom: 14px; }
+    ol { color: var(--mute); margin: 0 0 18px 20px; }
+    ol b { color: var(--ink); }
+    label.drop { display: block; border: 2px dashed var(--line); border-radius: 12px; padding: 26px; text-align: center; cursor: pointer; transition: border-color .2s; }
+    label.drop:hover { border-color: var(--accent); }
+    input[type=file] { display: none; }
+    .info { margin-top: 14px; font-size: 14px; color: var(--mute); min-height: 21px; }
+    .info b { color: var(--ink); }
+    .warn { color: #ffb547; }
+    .bar { height: 10px; border-radius: 6px; background: #0b1424; overflow: hidden; margin-top: 14px; }
+    .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), #6aa5ff); transition: width .1s; }
+    button { margin-top: 18px; width: 100%; height: 46px; border: 0; border-radius: 10px; background: var(--accent); color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; }
+    button:disabled { opacity: .4; cursor: default; }
+    .done { color: var(--ok); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="card">
+    <h1>Kartenkacheln für die Live-Map</h1>
+    <p>Macht aus einem großen GTA-V-Kartenbild Kacheln wie bei Google Maps – die Live-Map bleibt dann bei jedem Zoom scharf.
+       Läuft komplett hier im Browser, es wird nichts hochgeladen.</p>
+    <ol>
+        <li>Großes Kartenbild auswählen (<b>8192 × 8192 px</b> empfohlen, mindestens 4096 px).</li>
+        <li>„Kacheln erstellen“ – am Ende wird <b>map_kacheln.zip</b> heruntergeladen.</li>
+        <li>Zip entpacken, den Ordner <b>map</b> nach <b>ds_polizei/html/img/</b> kopieren (alten <b>map</b>-Ordner ersetzen).</li>
+        <li>Zeigt das Bild denselben Kartenausschnitt wie vorher, passt alles. Sonst in der Live-Map mit dem Lineal-Knopf neu kalibrieren.</li>
+    </ol>
+    <label class="drop"><input type="file" id="file" accept="image/*"><span id="pick">Kartenbild auswählen (JPG, PNG, WEBP)</span></label>
+    <div class="info" id="info"></div>
+    <div class="bar"><i id="bar"></i></div>
+    <button id="go" disabled>Kacheln erstellen</button>
+</div>
+<script src="jszip.min.js"></script>
+<script>
+const TS = 256;
+let bmp = null;
+const $ = id => document.getElementById(id);
+
+$('file').onchange = async e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    $('pick').textContent = f.name;
+    $('info').textContent = 'Bild wird geladen …';
+    try {
+        bmp = await createImageBitmap(f);
+    } catch (err) {
+        $('info').innerHTML = '<span class="warn">Das Bild konnte nicht geladen werden (zu groß für den Browser?).</span>';
+        return;
+    }
+    const maxZ = Math.max(0, Math.ceil(Math.log2(Math.max(bmp.width, bmp.height) / TS)));
+    let tiles = 0;
+    for (let z = 0; z <= maxZ; z++) { const f2 = Math.pow(2, z - maxZ); tiles += Math.ceil(bmp.width * f2 / TS) * Math.ceil(bmp.height * f2 / TS); }
+    $('info').innerHTML = `<b>${bmp.width} × ${bmp.height} px</b> · ${maxZ + 1} Zoomstufen · ${tiles} Kacheln` +
+        (Math.max(bmp.width, bmp.height) < 4096 ? '<br><span class="warn">Das Bild ist eher klein – beim Reinzoomen wird es trotzdem unscharf.</span>' : '');
+    $('go').disabled = false;
+};
+
+$('go').onclick = async () => {
+    if (!bmp) return;
+    $('go').disabled = true;
+    const zip = new JSZip();
+    const W = bmp.width, H = bmp.height;
+    const maxZ = Math.max(0, Math.ceil(Math.log2(Math.max(W, H) / TS)));
+    const jobs = [];
+    for (let z = 0; z <= maxZ; z++) {
+        const f = Math.pow(2, z - maxZ), lw = Math.ceil(W * f), lh = Math.ceil(H * f);
+        for (let j = 0; j < Math.ceil(lh / TS); j++) for (let i = 0; i < Math.ceil(lw / TS); i++) jobs.push({ z, i, j, f, lw, lh });
+    }
+    const cv = document.createElement('canvas'), ctx = cv.getContext('2d');
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    for (let n = 0; n < jobs.length; n++) {
+        const { z, i, j, f, lw, lh } = jobs[n];
+        const tw = Math.min(TS, lw - i * TS), th = Math.min(TS, lh - j * TS);
+        cv.width = tw; cv.height = th;
+        ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(bmp, i * TS / f, j * TS / f, tw / f, th / f, 0, 0, tw, th);
+        const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.86));
+        zip.file(`map/${z}/${i}_${j}.jpg`, blob);
+        if (n % 20 === 0) { $('bar').style.width = (n / jobs.length * 90) + '%'; $('info').textContent = `Kachel ${n} von ${jobs.length} …`; await new Promise(r => setTimeout(r)); }
+    }
+    zip.file('map/info.json', JSON.stringify({ width: W, height: H, tileSize: TS, minZoom: 0, maxZoom: maxZ, ext: 'jpg' }));
+    $('info').textContent = 'Zip wird gepackt …';
+    const out = await zip.generateAsync({ type: 'blob', compression: 'STORE' }, m => { $('bar').style.width = (90 + m.percent / 10) + '%'; });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(out); a.download = 'map_kacheln.zip'; a.click();
+    $('bar').style.width = '100%';
+    $('info').innerHTML = `<span class="done">Fertig – ${jobs.length} Kacheln.</span> Ordner <b>map</b> aus der Zip nach <b>ds_polizei/html/img/</b> kopieren.`;
+    $('go').disabled = false;
+};
+</script>
+</body>
+</html>

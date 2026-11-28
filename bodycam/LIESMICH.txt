@@ -1,0 +1,2 @@
+Hier speichert ds_polizei die Bodycam-Aufnahmen (Bildfolgen).
+Diesen Ordner nicht loeschen. Alte Aufnahmen werden nach Config.Bodycam.keepDays automatisch entfernt.

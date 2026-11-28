@@ -1,0 +1,15 @@
+# Bodycam-Aufnahmen (werden zur Laufzeit erzeugt – niemals hochladen)
+bodycam/*
+!bodycam/LIESMICH.txt
+
+# Eigene Kartenbilder (Rockstar-Material, nicht mitliefern)
+html/img/map.jpg
+html/img/map/
+
+# System / Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.log

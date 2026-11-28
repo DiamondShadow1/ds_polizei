@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>ds_polizei</title>
+    <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/radio.css">
+</head>
+<body>
+    <!-- MDT / Leitstelle -->
+    <div id="device" class="hidden">
+        <div class="bezel">
+            <div class="screen">
+                <div id="desktop">
+                    <div class="wall">
+                        <div class="wall-stripes"></div>
+                        <div class="wall-emblem">
+                            <div id="wallLogo" class="wall-logo"></div>
+                            <div id="wallOrg" class="wall-org"></div>
+                            <div class="wall-sub">Nur für den Dienstgebrauch</div>
+                        </div>
+                    </div>
+                    <div id="lagelicht"></div>
+                    <div id="deskIcons" class="desk-icons"></div>
+                    <div id="deskSide" class="desk-side">
+                        <div class="desk-clock" id="deskClock"></div>
+                        <div id="lage" class="lage hidden"></div>
+                        <div id="boardWidget" class="board-widget hidden"></div>
+                    </div>
+                    <div id="windows"></div>
+                    <div id="deskMenu" class="desk-menu hidden"></div>
+                    <div id="startmenu" class="hidden"></div>
+                    <div id="toasts"></div>
+                    <div id="boot" class="hidden"></div>
+                </div>
+                <div id="taskbar">
+                    <button id="startBtn" class="start-btn" title="Alle Programme"><span class="start-logo"></span></button>
+                    <div class="dock-sep"></div>
+                    <div id="taskApps" class="task-apps"></div>
+                    <div class="dock-sep"></div>
+                    <div class="tray">
+                        <div id="trayUnit" class="tray-unit" title="Rufname und Status"></div>
+                        <div id="trayDuty" class="tray-duty"></div>
+                        <div id="trayClock" class="tray-clock"></div>
+                        <button id="powerBtn" class="power-btn" title="MDT schließen"><i class="fa-solid fa-power-off"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="bezel-cam"></div>
+    </div>
+
+    <!-- Handfunkgerät -->
+    <div id="radio" class="hidden">
+        <div class="r-antenna"></div>
+        <div class="r-knob" id="rKnob" title="Kanal-Drehknopf (Mausrad)"></div>
+        <button class="r-ptt" id="rEmergency" title="Notrufknopf (Status 0)">NOT</button>
+        <div class="r-body">
+            <div class="r-speaker"></div>
+            <div class="r-lcd" id="rLcd">
+                <div class="lcd-top"><span id="lcdNet">TMO</span><span id="lcdClock">--:--</span><span id="lcdVol"></span></div>
+                <div class="lcd-ch" id="lcdCh">--</div>
+                <div class="lcd-name" id="lcdName">Aus</div>
+                <div class="lcd-status" id="lcdStatus"></div>
+                <div class="lcd-flash hidden" id="lcdFlash"><b id="lcdFlashText"></b><span id="lcdFlashSub"></span></div>
+            </div>
+            <div class="r-nav">
+                <button data-r="ch-" title="Kanal runter (Pfeil links)"><i class="fa-solid fa-chevron-left"></i></button>
+                <button data-r="vol+" title="Lauter (Pfeil hoch)"><i class="fa-solid fa-volume-high"></i></button>
+                <button data-r="vol-" title="Leiser (Pfeil runter)"><i class="fa-solid fa-volume-low"></i></button>
+                <button data-r="ch+" title="Kanal hoch (Pfeil rechts)"><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+            <div class="r-keys" id="rKeys"></div>
+            <div class="r-bottom">
+                <button data-r="power" class="r-power" title="Ein/Aus"><i class="fa-solid fa-power-off"></i></button>
+                <button data-r="close" class="r-close" title="Funkgerät wegstecken (Esc)">Wegstecken</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Laborterminal (Forensik) – außerhalb des MDT, an der Kriminaltechnik -->
+    <div id="labView" class="hidden"></div>
+
+    <!-- Ausdruck (Bußgeldbescheid, Haftbefehl, Akte) – auch für Bürger -->
+    <div id="docView" class="hidden"></div>
+
+    <!-- Ermittlung: Vernehmung am Tatort und Phantombild-Rahmen -->
+    <div id="ermWitness" class="hidden"></div>
+    <div id="ermPhantom" class="hidden"></div>
+
+    <!-- Bodycam: Live-Übertragung für die Leitstelle -->
+    <div id="bcLive" class="hidden">
+        <div class="frame"></div>
+        <div class="top"><div class="live"><i></i>LIVE BODYCAM</div><div class="who" id="bcLiveWho"></div></div>
+        <div class="bottom"><div id="bcLiveTime"></div><div class="keys"><span>← → Kamera wechseln</span><span>Esc beenden</span></div></div>
+    </div>
+    <!-- Bodycam-Anzeige beim Beamten -->
+    <div id="bcSelf" class="hidden"><i class="dot"></i><span>BODYCAM</span><span class="watch hidden" id="bcWatch"><i class="fa-solid fa-eye"></i> Leitstelle</span></div>
+
+    <!-- Kennzeichenscanner / Radar im Streifenwagen -->
+    <div id="anpr" class="hidden">
+        <div class="anpr-head"><i class="fa-solid fa-camera"></i>ANPR<span id="anprOwn"></span></div>
+        <div class="anpr-row" id="anprFront"></div>
+        <div class="anpr-row" id="anprRear"></div>
+    </div>
+
+    <!-- Laserpistole (Lidar) -->
+    <div id="lidar" class="hidden">
+        <div class="ld-reticle"><i></i><b></b></div>
+        <div class="ld-unit">
+            <div class="ld-top"><span class="ld-brand">LIDAR</span><span class="ld-mode" id="ldMode">BEREIT</span></div>
+            <div class="ld-screen">
+                <div class="ld-speed"><b id="ldSpeed">---</b><span>km/h</span></div>
+                <div class="ld-meta"><div><span>Distanz</span><b id="ldDist">–</b></div><div><span>Limit</span><b id="ldLimit">50</b></div><div><span>Kennz.</span><b id="ldPlate">–</b></div></div>
+                <div class="ld-model" id="ldModel"></div>
+            </div>
+            <div class="ld-keys"><span><kbd>RMT</kbd> zielen</span><span><kbd>Rad</kbd> Limit</span><span><kbd>E</kbd> speichern</span><span><kbd>⌫</kbd> weg</span></div>
+        </div>
+    </div>
+    <div id="radarFlash"></div>
+
+    <!-- kleine Funkanzeige, wenn das Gerät weggesteckt ist -->
+    <div id="radioHud" class="hidden">
+        <i class="fa-solid fa-tower-broadcast"></i>
+        <span id="hudCh"></span>
+        <span id="hudStatus" class="hud-status"></span>
+    </div>
+
+    <script src="vendor/three/three.bundle.js"></script>
+    <script src="js/util.js"></script>
+    <script src="js/evidence3d.js"></script>
+    <script src="js/wm.js"></script>
+    <script src="js/apps.js"></script>
+    <script src="js/dispatch.js"></script>
+    <script src="js/map.js"></script>
+    <script src="js/chat.js"></script>
+    <script src="js/bodycam.js"></script>
+    <script src="js/apps2.js"></script>
+    <script src="js/ausruestung.js"></script>
+    <script src="js/files.js"></script>
+    <script src="js/desktop.js"></script>
+    <script src="js/lab.js"></script>
+    <script src="js/verkehr.js"></script>
+    <script src="js/docs.js"></script>
+    <script src="js/ermittlung.js"></script>
+    <script src="js/radio.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
