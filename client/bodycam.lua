@@ -6,8 +6,9 @@ local live = nil
 local pending, reqSeq = {}, 0
 
 local function hud()
-    Nui('bodycam', { type = 'self', on = bc.on, watched = bc.watched, recording = bc.recording })
+    Nui('bodycam', { type = 'self', enabled = CFG.enabled, on = bc.on, watched = bc.watched, recording = bc.recording })
 end
+BodycamHud = hud
 
 function BodycamSet(on)
     if not CFG.enabled then return end
@@ -25,10 +26,14 @@ function BodycamSet(on)
     end
 end
 
-RegisterCommand(CFG.command, function()
-    if not OnDuty then return Notify('Die Bodycam gibt es nur im Dienst.', 'error') end
+function BodycamToggle()
+    if not CFG.enabled then return end
+    if not bc.on and not OnDuty then return Notify('Die Bodycam gibt es nur im Dienst.', 'error') end
     BodycamSet(not bc.on)
-end, false)
+end
+
+RegisterCommand(CFG.command, BodycamToggle, false)
+RegisterNUICallback('bodycamToggle', function(_, cb) BodycamToggle() cb({}) end)
 if CFG.key and CFG.key ~= '' then
     RegisterKeyMapping(CFG.command, 'Polizei: Bodycam an/aus', 'keyboard', CFG.key)
 end

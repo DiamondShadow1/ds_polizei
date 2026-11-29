@@ -102,8 +102,10 @@ function OpenMDT(consoleIndex)
     TriggerServerEvent('ds_polizei:mdtState', true, consoleIndex)
     if not consoleIndex then startTabletAnim() end
     res.data.mode = consoleIndex and 'console' or 'tablet'
+    res.data.consoleFull = Config.Dispatch.consoleFullscreen == true
     Nui('open', res.data)
     SetNuiFocus(true, true)
+    if BodycamHud then BodycamHud() end
 end
 
 function CloseMDT()

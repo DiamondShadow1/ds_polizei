@@ -3,8 +3,21 @@ const BC = {
     live: null,
     liveTimer: null,
 
+    // Schalter in der Taskleiste des MDT
+    tray() {
+        const b = document.getElementById('trayBodycam');
+        if (!b) return;
+        const d = S.bodycam || {};
+        b.classList.toggle('hidden', d.enabled === false);
+        b.classList.toggle('on', !!d.on);
+        b.querySelector('span').textContent = d.on ? (d.recording ? 'REC' : 'Bodycam an') : 'Bodycam aus';
+        b.title = d.on ? 'Bodycam ausschalten' : 'Bodycam einschalten';
+    },
+
     message(d) {
         if (d.type === 'self') {
+            S.bodycam = d;
+            BC.tray();
             document.getElementById('bcSelf').classList.toggle('hidden', !d.on);
             document.getElementById('bcWatch').classList.toggle('hidden', !d.watched);
             document.querySelector('#bcSelf span').textContent = d.recording ? 'BODYCAM REC' : 'BODYCAM';
@@ -208,4 +221,10 @@ WM.register({
         refreshLive();
         if (args) win.onArgs(args);
     },
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+    const b = document.getElementById('trayBodycam');
+    if (b) b.onclick = () => post('bodycamToggle');
+    BC.tray();
 });

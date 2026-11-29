@@ -158,3 +158,15 @@ CREATE TABLE IF NOT EXISTS `ds_polizei_garagen` (
     `id` INT NOT NULL AUTO_INCREMENT, `label` VARCHAR(80) NOT NULL, `coords` VARCHAR(120) NOT NULL, `spawns` TEXT, `erstellt_von` VARCHAR(100),
     PRIMARY KEY (`id`)
 );
+
+-- ab 4.4: Fahrzeugortung (GPS-Sender)
+CREATE TABLE IF NOT EXISTS `ds_polizei_gps` (
+    `plate` VARCHAR(12) NOT NULL, `ausgebaut` TINYINT(1) NOT NULL DEFAULT 0, `ausgebaut_am` INT DEFAULT NULL,
+    `ausgebaut_von` VARCHAR(64) DEFAULT NULL, `eingebaut_am` INT DEFAULT NULL,
+    PRIMARY KEY (`plate`)
+);
+CREATE TABLE IF NOT EXISTS `ds_polizei_gps_log` (
+    `id` INT NOT NULL AUTO_INCREMENT, `plate` VARCHAR(12) NOT NULL, `identifier` VARCHAR(64) NOT NULL,
+    `name` VARCHAR(100), `zeit` INT NOT NULL, `ergebnis` VARCHAR(20) NOT NULL,
+    PRIMARY KEY (`id`), KEY `plate` (`plate`)
+);

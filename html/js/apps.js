@@ -188,6 +188,7 @@ WM.register({
                     <div>Halter</div><div><a href="#" data-owner style="color:var(--blue);font-weight:600">${esc(v.ownerName || 'unbekannt')}</a></div>
                     <div>Standort laut Register</div><div>${v.pd ? 'im Dienst' : v.stored ? 'in Garage abgestellt' : 'im Straßenverkehr'}</div>
                 </div>
+                <div data-gps></div>
                 <h3 class="h">Vermerke</h3>
                 <div class="field"><textarea class="txt" data-f="notes" placeholder="Vermerke zum Fahrzeug">${esc(v.notes)}</textarea></div>
                 <label style="display:flex;gap:8px;align-items:center;margin-bottom:14px"><input type="checkbox" data-f="stolen" ${v.stolen ? 'checked' : ''}> als gestohlen markieren</label>
@@ -196,6 +197,7 @@ WM.register({
                     <button class="btn" data-a="bolo"><i class="fa-solid fa-bullhorn"></i>Zur Fahndung ausschreiben</button>
                 </div>`;
             main.querySelector('[data-owner]').onclick = e => { e.preventDefault(); if (v.owner) WM.open('personen', { identifier: v.owner }); };
+            if (!v.pd) gpsBlock(main.querySelector('[data-gps]'), v.plate);
             main.querySelector('[data-a="save"]').onclick = async () => {
                 if (await api('saveVehicle', { plate: v.plate, notes: main.querySelector('[data-f="notes"]').value, stolen: main.querySelector('[data-f="stolen"]').checked }))
                     toast('Gespeichert', 'Fahrzeugvermerke aktualisiert.', 'success');
@@ -210,6 +212,42 @@ WM.register({
         setTimeout(() => input.focus(), 50);
     },
 });
+
+/* ---------------------------------------------------------------- Fahrzeugortung (GPS-Sender) */
+const GPS_RESULT = { geortet: 'geortet', ausgebaut: 'Sender ausgebaut', kein_signal: 'kein Signal', kein_sender: 'kein Sender' };
+async function gpsBlock(el, plate) {
+    if (!el) return;
+    const g = await api('gpsInfo', { plate }, true);
+    if (!g || g.state === undefined) { el.innerHTML = ''; return; }
+    const state = g.state === 'aktiv' ? '<span class="tag green">aktiv</span>'
+        : g.state === 'ausgebaut' ? `<span class="tag red">ausgebaut</span> <span class="row-sub" style="display:inline">seit ${fmtDate(g.since)}</span>`
+        : '<span class="tag">kein Sender</span>';
+    el.innerHTML = `<h3 class="h">GPS-Ortung</h3>
+        <div class="kv" style="margin-bottom:10px">
+            <div>GPS-Sender</div><div>${state}</div>
+            ${g.last ? `<div>Letzte Ortung</div><div>${fmtDate(g.last.zeit)} · ${esc(g.last.name || '')} · ${esc(GPS_RESULT[g.last.ergebnis] || g.last.ergebnis)}</div>` : ''}
+        </div>
+        <div data-gps-res></div>
+        ${g.canTrack ? `<div class="btns" style="margin-bottom:16px"><button class="btn" data-gps-go ${g.state === 'keiner' ? 'disabled' : ''}><i class="fa-solid fa-satellite-dish"></i>Fahrzeug orten</button></div>` : ''}`;
+    const btn = el.querySelector('[data-gps-go]');
+    if (!btn) return;
+    btn.onclick = async () => {
+        btn.disabled = true;
+        const res = el.querySelector('[data-gps-res]');
+        res.innerHTML = '<div class="alertbar blue"><i class="fa-solid fa-satellite-dish"></i><span>Signal wird gesucht …</span></div>';
+        const r = await api('gpsLocate', { plate });
+        setTimeout(() => { btn.disabled = false; }, 3000);
+        if (!r) { res.innerHTML = ''; return; }
+        if (!r.found) {
+            res.innerHTML = `<div class="alertbar${r.removed ? '' : ' amber'}"><i class="fa-solid fa-signal"></i><span>${esc(r.reason)}${r.since ? ` (seit ${fmtDate(r.since)})` : ''}</span></div>`;
+            return;
+        }
+        const shown = await post('gpsShow', r);
+        const street = shown && shown.street ? shown.street : 'unbekannte Straße';
+        res.innerHTML = `<div class="alertbar green"><i class="fa-solid fa-location-crosshairs"></i><span>Signal empfangen: <b>${esc(street)}</b>${r.speed > 3 ? ` · ${r.speed} km/h` : ' · steht'} – Wegpunkt gesetzt${r.follow ? `, wird ${Math.round(r.follow / 60 * 10) / 10} Min. verfolgt` : ''}.</span></div>`;
+        toast('Fahrzeugortung', plate + ': ' + street, 'success');
+    };
+}
 
 /* ================================================================ AKTEN */
 const RECORD_TEMPLATES = {

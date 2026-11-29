@@ -73,6 +73,7 @@ function openMDT(data) {
     if (modeChanged) WM.closeAll();
     const dev = document.getElementById('device');
     dev.classList.toggle('console', data.mode === 'console');
+    dev.classList.toggle('full', data.mode === 'console' && !!data.consoleFull);
     dev.classList.remove('hidden');
     document.getElementById('wallOrg').textContent = S.org.name;
     document.getElementById('wallLogo').innerHTML = S.org.logo ? `<img src="${esc(S.org.logo)}" alt="">` : DEFAULT_LOGO;

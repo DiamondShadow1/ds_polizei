@@ -10,7 +10,7 @@ name 'ds_polizei'
 author 'DiamondShadow'
 license 'GPL-3.0'
 description 'Polizei-System für ESX: Desktop-MDT, Leitstelle, Funk, Forensik-Labor, Ermittlungen, Verkehrsüberwachung, Waffenkammer, Dienstgarage'
-version '4.3.0'
+version '4.4.0'
 
 shared_scripts {
     '@ox_lib/init.lua',
@@ -39,12 +39,16 @@ server_scripts {
     'server/radar.lua',
     'server/waffenkammer.lua',
     'server/garage.lua',
+    'server/voice.lua',
+    'server/gps.lua',
+    'server/spind.lua',
 }
 
 client_scripts {
     'client/bridge.lua',
     'client/main.lua',
     'client/duty.lua',
+    'client/voice.lua',
     'client/radio.lua',
     'client/dispatch.lua',
     'client/evidence.lua',
@@ -58,6 +62,8 @@ client_scripts {
     'client/radar.lua',
     'client/waffenkammer.lua',
     'client/garage.lua',
+    'client/gps.lua',
+    'client/spind.lua',
 }
 
 ui_page 'html/index.html'

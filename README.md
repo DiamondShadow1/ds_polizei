@@ -1,10 +1,10 @@
 # ds_polizei
 
 **Komplettes Polizei-System für FiveM (ESX Legacy)** – Desktop-MDT im Tablet, Leitstelle mit FMS-Status, Handfunkgerät,
-Spurensicherung mit Kriminaltechnischem Labor, Ermittlungen, Verkehrsüberwachung, Waffenkammer mit Seriennummern und
-eine ingame einstellbare Dienstgarage.
+Spurensicherung mit Kriminaltechnischem Labor, Ermittlungen, Verkehrsüberwachung, Waffenkammer mit Seriennummern,
+eine ingame einstellbare Dienstgarage, Fahrzeugortung per GPS-Sender und persönliche Spinde.
 
-![Version](https://img.shields.io/badge/Version-4.3.0-2f7bff) ![ESX Legacy](https://img.shields.io/badge/Framework-ESX%20Legacy-1f2a3a) ![ox](https://img.shields.io/badge/ox__lib%20%7C%20ox__inventory%20%7C%20oxmysql-required-1f2a3a) ![Lizenz](https://img.shields.io/badge/Lizenz-GPL--3.0-1f9d61) ![Sprache](https://img.shields.io/badge/Sprache-Deutsch-555)
+![Version](https://img.shields.io/badge/Version-4.4.0-2f7bff) ![ESX Legacy](https://img.shields.io/badge/Framework-ESX%20Legacy-1f2a3a) ![ox](https://img.shields.io/badge/ox__lib%20%7C%20ox__inventory%20%7C%20oxmysql-required-1f2a3a) ![Lizenz](https://img.shields.io/badge/Lizenz-GPL--3.0-1f9d61) ![Sprache](https://img.shields.io/badge/Sprache-Deutsch-555)
 
 ![Desktop](docs/screenshots/desktop.jpg)
 
@@ -25,6 +25,7 @@ Ausführliche Dokumentation mit Bildern: [`docs/ds_polizei_Dokumentation.pdf`](d
 - [Items](#items)
 - [Was du anpassen musst](#was-du-anpassen-musst)
 - [Waffenkammer & Dienstgarage](#waffenkammer--dienstgarage)
+- [Fahrzeugortung, Spinde & Funk](#fahrzeugortung-spinde--funk)
 - [Kartenbild für die Live-Map](#kartenbild-für-die-live-map)
 - [Für andere Scripte](#für-andere-scripte)
 - [FMS-Status](#fms-status)
@@ -67,6 +68,9 @@ Ausführliche Dokumentation mit Bildern: [`docs/ds_polizei_Dokumentation.pdf`](d
 | **Verwaltung** | Personalverwaltung (einstellen, befördern, entlassen), Dienstzeiten, Schwarzes Brett, Statistik, Gewahrsamsbuch, Ausdrucke als Item. |
 | **Waffenkammer** | Dienstwaffen mit eigener Seriennummer, im MDT auf den Beamten eingetragen. |
 | **Dienstgarage** | Fahrzeuge, Garagen und Ausparkplätze ingame per `/pdgarage` einstellen, Fuhrpark im MDT. |
+| **Fahrzeugortung** | Jedes Spielerfahrzeug hat einen GPS-Sender – im MDT per Kennzeichen orten und kurz verfolgen. Täter können den Sender ausbauen. |
+| **Spinde** | Jeder Beamte hat sein eigenes Schließfach in der Wache. |
+| **Funk** | Läuft mit pma-voice, SaltyChat oder YaCA – wird automatisch erkannt. |
 
 Die ausführliche Beschreibung jeder Funktion steht im [CHANGELOG](CHANGELOG.md) bei der Version, in der sie dazukam.
 
@@ -90,7 +94,7 @@ Alle Bilder mit Beispieldaten. Behördenname, Kürzel, Logo und Hintergrund stel
 | [ox_lib](https://github.com/overextended/ox_lib) | Pflicht | Version 3.x |
 | [ox_inventory](https://github.com/overextended/ox_inventory) | Pflicht | Version 2.x |
 | [oxmysql](https://github.com/overextended/oxmysql) | Pflicht | Version 2.x |
-| [pma-voice](https://github.com/AvarianKnight/pma-voice) | Pflicht | Funkgerät |
+| Sprachsystem | Pflicht (eins davon) | [pma-voice](https://github.com/AvarianKnight/pma-voice), [SaltyChat](https://github.com/v10networkscom/saltychat-fivem) oder [YaCA](https://github.com/yaca-systems/fivem-yaca-typescript) – siehe `Config.Voice` |
 | screenshot-basic | optional | nur für Bodycam-**Aufnahmen** (Live-Zugriff geht ohne) |
 | ds_schluessel | optional | Schlüssel für ausgeparkte Dienstfahrzeuge |
 | LegacyFuel / ox_fuel | optional | voller Tank beim Ausparken |
@@ -103,7 +107,7 @@ QBCore/Qbox werden nicht direkt unterstützt. Alles Framework-Spezifische steckt
 
 1. Repository herunterladen (**Code → Download ZIP**) oder klonen.
 2. Den Ordner nach `resources/` legen und **in `ds_polizei` umbenennen** (bei GitHub-Downloads heißt er sonst z. B. `ds_polizei-main`). Der Name ist wichtig, weil die Item-Exports darauf verweisen.
-3. In die `server.cfg` **nach** `oxmysql`, `ox_lib`, `es_extended`, `ox_inventory` und `pma-voice` (und ggf. deinem Steuer-Script):
+3. In die `server.cfg` **nach** `oxmysql`, `ox_lib`, `es_extended`, `ox_inventory` und deinem Sprachsystem (pma-voice / saltychat / yaca-voice, ggf. Steuer-Script):
    ```
    ensure ds_polizei
    ```
@@ -165,6 +169,12 @@ In `ox_inventory/data/items.lua` eintragen:
     description = 'Lidar-Geschwindigkeitsmesser',
     client = { export = 'ds_polizei.useLidar' },
 },
+-- ab Version 4.4
+['gps_sender'] = {
+    label = 'GPS-Sender', weight = 150, stack = true, close = true,
+    description = 'Ortungssender für Fahrzeuge',
+    client = { export = 'ds_polizei.useGpsSender' },
+},
 ```
 
 Bilder (optional) als `<itemname>.png` nach `ox_inventory/web/images/`. Die Item-Namen lassen sich in `Config.Items` ändern.
@@ -173,6 +183,7 @@ Bilder (optional) als `<itemname>.png` nach `ox_inventory/web/images/`. Die Item
 |---|---|
 | `beweistuete_voll` | entsteht automatisch beim Sichern einer Spur |
 | `pol_dokument` | entsteht beim Drucken im MDT |
+| `gps_sender` | entsteht beim Ausbauen aus einem Fahrzeug (`/gpsausbauen`); zum Wiedereinbauen benutzen |
 | alle anderen | Polizei-Shop **oder direkt an der Waffenkammer** über `Config.Armory.equipment`, z. B. `{ name = 'mdt_tablet', label = 'MDT-Tablet', count = 1 }` |
 | Waffen, Munition, Taschenlampe | normale ox_inventory-Items (`WEAPON_COMBATPISTOL`, `ammo-9`, `WEAPON_FLASHLIGHT` …), Ausgabe an der Waffenkammer |
 
@@ -198,6 +209,24 @@ Bilder (optional) als `<itemname>.png` nach `ox_inventory/web/images/`. Die Item
 - **`/pdgarage`** (ESX-Gruppen `admin`/`superadmin`) öffnet die Einstellungen: Fahrzeuge mit **Spawnname**, Anzeigename, Mindestrang, Livery, Extras und Garage; Garagen und Ausparkplätze dort anlegen, wo man steht; ausgeparkte Fahrzeuge einziehen. Alles landet in der Datenbank, kein Neustart nötig.
 - Kennzeichen automatisch (`PD 123`), voller Tank, Schlüssel über ds_schluessel (falls installiert).
 - MDT-Programm **Fuhrpark** zeigt, wer welches Fahrzeug seit wann hat. Die **Fahrzeugabfrage** erkennt Dienstfahrzeuge.
+
+## Fahrzeugortung, Spinde & Funk
+
+**Fahrzeugortung** (`Config.GPS`) – jedes Fahrzeug aus `owned_vehicles` hat ab Werk einen GPS-Sender:
+- MDT → **Fahrzeugabfrage** → **„Fahrzeug orten“**: blinkender Punkt auf der Karte, Wegpunkt, 2 Minuten Verfolgung (alle 5 s), Straße und Tempo im MDT. Jede Ortung wird protokolliert.
+- Kein Signal, wenn das Fahrzeug abgestellt ist oder der Sender ausgebaut wurde.
+- **`/gpsausbauen`** am Fahrzeug baut den Sender aus (optional nur mit Werkzeug, `removeTool`). Mit dem Item **`gps_sender`** wird er wieder eingebaut. `/gpsende` blendet die Ortung aus.
+- Recht: `Config.Permissions.vehicleTrack`.
+
+**Spinde** (`Config.Lockers`) – jeder Beamte hat sein eigenes ox_inventory-Lager (pro Charakter). Marker + **E** in der Wache.
+
+**Funk** (`Config.Voice`) – `system = 'auto'` erkennt SaltyChat, YaCA oder pma-voice. Polizeikanäle bleiben geschützt:
+pma-voice per Kanalprüfung, YaCA über gesicherte Frequenzen (Freigabe beim Einstempeln), SaltyChat entzieht die Kanäle beim Ausstempeln.
+Mit `channelFormat` lassen sich Kanalnamen/Frequenzen an euer System anpassen.
+
+**Bodycam** – schaltet der Beamte selbst ein: **F11** oder Knopf in der MDT-Taskleiste. Automatisch beim Einstempeln nur mit `Config.Bodycam.autoOnDuty = true`.
+
+**Leitstellen-PC** – öffnet in Tablet-Größe; bildschirmfüllend mit `Config.Dispatch.consoleFullscreen = true`.
 
 ## Kartenbild für die Live-Map
 
@@ -261,7 +290,8 @@ Texte und Farben stehen in `Config.FMS`.
 - Pro Frame wird nur gearbeitet, wenn es einen Anlass gibt: Waffe in der Hand (Hülsen), Marker in der Nähe (ox_lib-Points, ca. 8 m), Taschenlampe auf Spuren, Lidar, Blitzer aufstellen.
 - Live-Map-Positionen alle 2 s nur an Beamte im Dienst, Kartenkacheln nur für den sichtbaren Ausschnitt, Bodycam-Upload gedrosselt.
 - Rechte, Positionen und Messwerte werden auf dem Server geprüft.
-- Nicht genutzte Module (Blitzer, Lacksplitter, K9, Bodycam …) lassen sich in der Config abschalten. Eigene Werte im Spiel mit `resmon 1` messen.
+- Fahrzeugortung sucht nur auf Knopfdruck (und beim Verfolgen alle 5 s für ein Fahrzeug), Labor-Aufräumen alle 2 Minuten.
+- Nicht genutzte Module (Blitzer, Lacksplitter, K9, Bodycam, GPS, Spinde …) lassen sich in der Config abschalten. Eigene Werte im Spiel mit `resmon 1` messen.
 
 ## Hinweise
 

@@ -210,8 +210,39 @@ local function atLab(src)
     return false
 end
 
+-- Liegengebliebene Klemmbretter am Labor wegräumen (alte Versionen nutzten ein GTA-Szenario,
+-- das sein Klemmbrett beim Beenden fallen ließ). Nur lose Objekte, nie ein gehaltenes.
+local CLIPBOARD_MODELS = { [GetHashKey('p_amb_clipboard_01')] = true, [GetHashKey('prop_pencil_01')] = true }
+local function cleanupLabProps()
+    local removed = 0
+    for _, obj in ipairs(GetAllObjects()) do
+        if CLIPBOARD_MODELS[GetEntityModel(obj)] and GetEntityAttachedTo(obj) == 0 then
+            local c = GetEntityCoords(obj)
+            for _, l in ipairs(Config.Lab.locations) do
+                if #(c - l.coords) < 25.0 then
+                    DeleteEntity(obj)
+                    removed = removed + 1
+                    break
+                end
+            end
+        end
+    end
+    if removed > 0 and Config.Debug then print(('[ds_polizei] Labor: %d lose Klemmbretter entfernt'):format(removed)) end
+    return removed
+end
+DS.CleanupLabProps = cleanupLabProps
+
+CreateThread(function()
+    Wait(5000)
+    while true do
+        pcall(cleanupLabProps)
+        Wait(120000)
+    end
+end)
+
 lib.callback.register('ds_polizei:labOverview', function(src)
     if not Duty[src] or not atLab(src) then return nil end
+    pcall(cleanupLabProps)
     local bags = {}
     for _, slot in ipairs(inv:Search(src, 'slots', Config.Items.bagFull) or {}) do
         if slot.metadata and slot.metadata.evidence then

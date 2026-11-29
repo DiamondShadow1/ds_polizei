@@ -33,6 +33,7 @@ Config.Permissions = {
     trafficFines    = 0,   -- Verkehrsüberwachung: Messungen prüfen, Bußgeld erheben oder einstellen
     manageArmory    = 3,   -- Waffenkammer: Dienstwaffen anderer Beamter als zurückgegeben/verloren buchen
     manageFleet     = 3,   -- Fuhrpark: ausgeparkte Dienstfahrzeuge einziehen
+    vehicleTrack    = 0,   -- Fahrzeugortung per Kennzeichen (GPS-Sender)
 }
 
 ---------------------------------------------------------------------
@@ -49,6 +50,7 @@ Config.Items = {
     gsrKit             = 'schmauchtest',         -- Schmauchspuren-Abriebset (wird verbraucht)
     mobileRadar        = 'mobiler_blitzer',      -- mobiler Blitzer zum Aufstellen
     lidar              = 'laserpistole',         -- Laser-Geschwindigkeitsmesser (Lidar)
+    gpsSender          = 'gps_sender',           -- GPS-Sender zum Einbauen in ein Fahrzeug (ab 4.4)
 }
 
 ---------------------------------------------------------------------
@@ -110,6 +112,8 @@ Config.Dispatch = {
         { coords = vec3(440.3, -978.8, 30.69), label = 'Leitstellen-Arbeitsplatz' },
     },
     consoleRadius = 1.2,
+    -- false = Leitstellen-PC öffnet in Tablet-Größe (wie das MDT-Tablet), true = bildschirmfüllend
+    consoleFullscreen = false,
 
     -- Notruf für alle Spieler
     emergencyCommand = '110',
@@ -212,7 +216,8 @@ Config.Lab = {
     locations = {
         { coords = vec3(474.6, -996.4, 26.27), label = 'Kriminaltechnisches Labor' },
     },
-    radius = 1.5,
+    -- Mehrere Arbeitsplätze möglich – einfach weitere Einträge in locations anlegen.
+    radius = 2.0,
     -- Minuten Auswertungszeit je Spurenart
     duration = { casing = 5, projectile = 5, blood = 8, fingerprint = 6, paint = 6, gsr = 3 },
     -- Wahrscheinlichkeit, dass eine Blutspur verwertbar ist (DNA-Treffer)
@@ -418,7 +423,7 @@ Config.Nearby = { personDistance = 3.0, vehicleDistance = 7.0 }
 ---------------------------------------------------------------------
 Config.Bodycam = {
     enabled     = true,
-    autoOnDuty  = true,        -- beim Einstempeln automatisch an
+    autoOnDuty  = false,       -- true = beim Einstempeln automatisch an; false = Beamter schaltet selbst ein (F11 / MDT-Taskleiste)
     command     = 'bodycam',
     key         = 'F11',
     markCommand = 'bcmarke',   -- setzt eine Markierung in der laufenden Aufnahme
@@ -538,5 +543,52 @@ Config.Garage = {
         { model = 'policet', label = 'Transporter', grade = 0 },
         { model = 'policeb', label = 'Motorrad', grade = 2 },
         { model = 'fbi',     label = 'Zivilfahrzeug', grade = 3 },
+    },
+}
+
+---------------------------------------------------------------------
+-- SPRACHSYSTEM FÜR DAS FUNKGERÄT (ab 4.4)
+---------------------------------------------------------------------
+Config.Voice = {
+    -- 'auto' erkennt selbst, was läuft (saltychat → yaca-voice → pma-voice).
+    -- Fest einstellen: 'pma-voice', 'saltychat' oder 'yaca'
+    system = 'auto',
+    -- Name/Frequenz, unter der ein Kanal ans Sprachsystem geht. '%d' = nur die Zahl (Kanal 2 → "2").
+    -- Beispiel für eigene Bereiche: 'pd-%d' (SaltyChat) oder '%d.0' (YaCA-Frequenzen)
+    channelFormat = '%d',
+    -- Abweichende Resource-Namen, z. B. { yaca = 'yaca' }
+    resources = {},
+}
+
+---------------------------------------------------------------------
+-- FAHRZEUGORTUNG / GPS-SENDER (ab 4.4)
+-- Jedes Spielerfahrzeug (owned_vehicles) hat ab Werk einen GPS-Sender. Die Polizei ortet es im MDT
+-- über die Fahrzeugabfrage. Wer den Sender ausbaut (/gpsausbauen), ist nicht mehr ortbar.
+---------------------------------------------------------------------
+Config.GPS = {
+    enabled        = true,
+    cooldown       = 20,       -- Sekunden zwischen zwei Ortungen pro Beamter
+    followSeconds  = 120,      -- so lange wird das Fahrzeug nach einer Ortung auf der Karte mitverfolgt (0 = nur einmal)
+    followInterval = 5000,     -- ms zwischen zwei Positionsupdates beim Verfolgen
+    removeCommand  = 'gpsausbauen',
+    removeTime     = 25000,    -- ms zum Ausbauen
+    installTime    = 15000,    -- ms zum Einbauen (Item gps_sender benutzen)
+    removeTool     = nil,      -- z. B. 'WEAPON_WRENCH' – dann braucht man Werkzeug zum Ausbauen (nil = ohne)
+    giveSenderOnRemove = true, -- ausgebauter Sender landet als Item im Inventar
+}
+
+---------------------------------------------------------------------
+-- PERSÖNLICHE SCHLIESSFÄCHER / SPINDE (ab 4.4)
+-- Jeder Beamte hat sein eigenes Fach (ox_inventory-Lager pro Charakter).
+---------------------------------------------------------------------
+Config.Lockers = {
+    enabled     = true,
+    label       = 'Spind',
+    slots       = 30,
+    weight      = 60000,       -- Gramm
+    radius      = 1.5,
+    requireDuty = false,       -- true = nur im Dienst
+    locations = {
+        { coords = vec3(452.6, -992.8, 30.69), label = 'Mein Spind' },
     },
 }

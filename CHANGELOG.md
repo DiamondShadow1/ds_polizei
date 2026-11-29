@@ -2,6 +2,42 @@
 
 Alle Änderungen an ds_polizei. Die neueste Version steht oben.
 
+## [4.4.0] – Fahrzeugortung, Spinde, SaltyChat/YaCA, Labor-Fixes (29.11.2026)
+
+### Fahrzeugortung mit GPS-Sender
+- **Jedes Spielerfahrzeug** (aus `owned_vehicles`) hat ab Werk einen GPS-Sender.
+- **MDT → Fahrzeugabfrage → „Fahrzeug orten“:** Ist das Fahrzeug unterwegs, erscheint ein blinkender Punkt auf der Karte, der Wegpunkt wird gesetzt und das Fahrzeug wird 2 Minuten mitverfolgt (Position alle 5 s). Die Abfrage zeigt Straße und Tempo.
+- **Kein Signal**, wenn das Fahrzeug abgestellt ist oder der Sender ausgebaut wurde. Jede Ortung wird protokolliert (wer, wann, Ergebnis).
+- **Sender ausbauen:** `/gpsausbauen` am Fahrzeug (25 s). Danach ist das Fahrzeug nicht mehr ortbar; der Sender landet als Item `gps_sender` im Inventar. Optional braucht man dafür Werkzeug (`Config.GPS.removeTool`).
+- **Sender einbauen:** Item `gps_sender` am Fahrzeug benutzen (15 s).
+- `/gpsende` blendet die Ortung auf der Karte aus. Recht: `Config.Permissions.vehicleTrack`.
+
+### Persönliche Schließfächer
+- Jeder Beamte hat seinen **eigenen Spind** (ox_inventory-Lager pro Charakter, 30 Plätze / 60 kg). Marker + **E** in der Wache. Einstellungen unter `Config.Lockers`.
+
+### Funk mit SaltyChat und YaCA
+- Das Funkgerät läuft jetzt mit **pma-voice, SaltyChat oder YaCA** – `Config.Voice.system = 'auto'` erkennt selbst, was auf dem Server läuft.
+- Polizeikanäle bleiben geschützt: pma-voice per Kanalprüfung, YaCA über gesicherte Frequenzen (Freigabe beim Einstempeln), SaltyChat entzieht die Polizeikanäle beim Ausstempeln.
+
+### Bodycam selbst einschalten
+- Die Bodycam geht **nicht mehr automatisch** beim Einstempeln an (`Config.Bodycam.autoOnDuty = false`). Der Beamte schaltet sie mit **F11** oder dem neuen **Bodycam-Knopf in der MDT-Taskleiste** ein (zeigt „REC“, solange aufgenommen wird).
+
+### Leitstellen-PC in Tablet-Größe
+- Der Leitstellen-PC öffnet jetzt in **Tablet-Größe** statt bildschirmfüllend. Wer das alte Vollbild will: `Config.Dispatch.consoleFullscreen = true`.
+
+### Labor-Fehler behoben
+- **Klemmbretter am Boden:** Das Labor nutzte ein GTA-Szenario, das sein Klemmbrett beim Beenden fallen ließ – die Dinger haben sich am Boden gesammelt. Jetzt hält der Beamte ein eigenes Klemmbrett, das beim Schließen sicher gelöscht wird. Bereits herumliegende Klemmbretter am Labor räumt der Server automatisch weg (alle 2 Minuten und bei jedem Öffnen).
+- **Mehrere Beamte am Labor:** Ohne das Szenario schiebt GTA die Beamten nicht mehr aus der Position. Der Arbeitsradius ist etwas größer (2 m), und es können mehrere Labor-Arbeitsplätze in `Config.Lab.locations` stehen. Wer weggeht, einsteigt oder stirbt, bekommt das Labor sauber geschlossen.
+
+**Neues Item** – in `ox_inventory/data/items.lua` ergänzen:
+```lua
+['gps_sender'] = {
+    label = 'GPS-Sender', weight = 150, stack = true, close = true,
+    description = 'Ortungssender für Fahrzeuge',
+    client = { export = 'ds_polizei.useGpsSender' },
+},
+```
+
 ## [4.3.0] – Waffenkammer und Dienstgarage (28.11.2026)
 
 ### Waffenkammer (Dienstwaffen mit Seriennummer)

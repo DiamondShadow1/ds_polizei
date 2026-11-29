@@ -165,10 +165,37 @@ end)
 -- Labor: Laborterminal (NUI) – Beweistüten abgeben, Auswertungen verfolgen, Gutachten lesen, abholen
 ---------------------------------------------------------------------
 local labOpen = false
+local labProp = nil
+local CLIP = { model = 'p_amb_clipboard_01', dict = 'missfam4', anim = 'base' }
 
 local function overview()
     return lib.callback.await('ds_polizei:labOverview', false)
 end
+
+-- Klemmbrett: eigenes Prop statt GTA-Szenario (das Szenario lässt sein Klemmbrett beim Beenden fallen)
+local function clipboardOn()
+    local ped = PlayerPedId()
+    if IsPedInAnyVehicle(ped, false) then return end
+    lib.requestAnimDict(CLIP.dict)
+    TaskPlayAnim(ped, CLIP.dict, CLIP.anim, 3.0, 3.0, -1, 49, 0, false, false, false)
+    local model = lib.requestModel(CLIP.model)
+    local c = GetEntityCoords(ped)
+    labProp = CreateObject(model, c.x, c.y, c.z + 0.2, true, true, false)
+    SetEntityCollision(labProp, false, false)
+    AttachEntityToEntity(labProp, ped, GetPedBoneIndex(ped, 36029), 0.16, 0.08, 0.1, -130.0, -50.0, 0.0, true, true, false, true, 1, true)
+    SetModelAsNoLongerNeeded(model)
+end
+
+local function clipboardOff()
+    StopAnimTask(PlayerPedId(), CLIP.dict, CLIP.anim, 2.0)
+    if labProp and DoesEntityExist(labProp) then
+        DetachEntity(labProp, true, false)
+        DeleteEntity(labProp)
+    end
+    labProp = nil
+end
+
+local closeLab
 
 function OpenLab()
     if labOpen then return end
@@ -177,15 +204,30 @@ function OpenLab()
     labOpen = true
     Nui('lab', data)
     SetNuiFocus(true, true)
-    local ped = PlayerPedId()
-    if not IsPedInAnyVehicle(ped, false) then TaskStartScenarioInPlace(ped, 'WORLD_HUMAN_CLIPBOARD', 0, true) end
+    clipboardOn()
+    -- Animation halten und Labor sauber schließen, wenn man weggeht, stirbt oder einsteigt
+    local start = GetEntityCoords(PlayerPedId())
+    CreateThread(function()
+        while labOpen do
+            local ped = PlayerPedId()
+            if IsEntityDead(ped) or IsPedInAnyVehicle(ped, false) or #(GetEntityCoords(ped) - start) > 6.0 then
+                Nui('labForceClose', {})
+                closeLab()
+                break
+            end
+            if labProp and not IsEntityPlayingAnim(ped, CLIP.dict, CLIP.anim, 3) then
+                TaskPlayAnim(ped, CLIP.dict, CLIP.anim, 3.0, 3.0, -1, 49, 0, false, false, false)
+            end
+            Wait(500)
+        end
+    end)
 end
 
-local function closeLab()
+closeLab = function()
     if not labOpen then return end
     labOpen = false
     if not MDTOpen then SetNuiFocus(false, false) end
-    ClearPedTasks(PlayerPedId())
+    clipboardOff()
 end
 
 RegisterNUICallback('labClose', function(_, cb) closeLab() cb({}) end)
@@ -200,5 +242,5 @@ RegisterNUICallback('labRetrieve', function(d, cb)
 end)
 
 AddEventHandler('onResourceStop', function(res)
-    if res == GetCurrentResourceName() and labOpen then ClearPedTasks(PlayerPedId()) end
+    if res == GetCurrentResourceName() then clipboardOff() end
 end)

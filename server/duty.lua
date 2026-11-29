@@ -1,7 +1,8 @@
--- Stempeluhr, Einheiten, Gehalt, Live-Positionen, Funkkanal-Schutz
+-- Stempeluhr, Einheiten, Gehalt, Live-Positionen (Funkkanal-Schutz: server/voice.lua)
 
 local function setDutyState(src, state)
     Player(src).state:set('ds_duty', state, true)
+    if DS.VoiceDuty then DS.VoiceDuty(src, state) end
 end
 
 local function startDuty(src)
@@ -165,22 +166,6 @@ CreateThread(function()
             end
             DS.TriggerOnDuty('ds_polizei:positions', list)
         end
-    end
-end)
-
----------------------------------------------------------------------
--- pma-voice: Polizeikanäle schützen
----------------------------------------------------------------------
-CreateThread(function()
-    Wait(1000)
-    if GetResourceState('pma-voice') ~= 'started' then
-        print('^3[ds_polizei] pma-voice läuft nicht – Funkkanäle werden nicht geschützt.^0')
-        return
-    end
-    for _, ch in ipairs(Config.Radio.restrictedChannels) do
-        exports['pma-voice']:addChannelCheck(ch, function(src)
-            return Duty[src] ~= nil
-        end)
     end
 end)
 

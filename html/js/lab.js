@@ -398,6 +398,10 @@ const Lab = {
 
 window.addEventListener('message', ({ data: msg }) => {
     if (msg && msg.type === 'lab') Lab.open(msg.data);
+    if (msg && msg.type === 'labForceClose' && !Lab.el().classList.contains('hidden')) {
+        Lab.el().classList.add('hidden'); Lab.el().innerHTML = '';
+        clearInterval(Lab.timer); clearInterval(Lab.refreshT);
+    }
 });
 document.addEventListener('keydown', e => {
     if (e.key !== 'Escape' || Lab.el().classList.contains('hidden')) return;

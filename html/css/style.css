@@ -100,10 +100,11 @@ input, textarea, select { font-family: inherit; font-size: 14px; color: var(--in
 }
 .bezel-cam { position: absolute; top: 7px; left: 50%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #050607; box-shadow: 0 0 0 2px #23272d; }
 .screen { width: 100%; height: 100%; border-radius: 14px; overflow: hidden; position: relative; display: flex; flex-direction: column; background: var(--desk); }
-#device.console { width: 100vw; height: 100vh; animation: none; }
-#device.console .bezel { padding: 0; border-radius: 0; background: #000; box-shadow: none; }
+/* Leitstellen-PC: in Tablet-Größe (Standard) oder bildschirmfüllend (Config.Dispatch.consoleFullscreen) */
 #device.console .bezel-cam { display: none; }
-#device.console .screen { border-radius: 0; }
+#device.console.full { width: 100vw; height: 100vh; animation: none; }
+#device.console.full .bezel { padding: 0; border-radius: 0; background: #000; box-shadow: none; }
+#device.console.full .screen { border-radius: 0; }
 
 /* ------------------------------------------------------------------
    Desktop
@@ -173,6 +174,12 @@ input, textarea, select { font-family: inherit; font-size: 14px; color: var(--in
 .fms-chip { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 22px; padding: 0 6px; border-radius: 6px; font-family: var(--font-cond); font-weight: 700; font-size: 15px; color: #08111f; }
 .tray-duty { color: var(--ink-3); font-variant-numeric: tabular-nums; font-size: 13px; }
 .tray-duty.on { color: var(--green); }
+.tray-bc { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px; border-radius: 15px; border: 1px solid var(--line); background: transparent; color: var(--ink-3); font: 600 12px var(--font); cursor: pointer; transition: background .15s, color .15s; }
+.tray-bc:hover { background: rgba(255, 255, 255, .06); color: var(--ink); }
+.tray-bc.on { background: rgba(214, 69, 69, .16); border-color: rgba(214, 69, 69, .55); color: #ff8a8a; }
+.tray-bc.on i { animation: bc-pulse 1.6s infinite; }
+.tray-bc.hidden { display: none; }
+@keyframes bc-pulse { 50% { opacity: .35; } }
 .tray-clock { font-variant-numeric: tabular-nums; text-align: right; line-height: 1.1; font-weight: 600; }
 .tray-clock small { display: block; font-size: 11px; color: var(--ink-3); font-weight: 500; }
 .power-btn { width: 38px; height: 38px; border-radius: 10px; color: var(--red); }
@@ -220,7 +227,7 @@ input, textarea, select { font-family: inherit; font-size: 14px; color: var(--in
 .win { position: absolute; display: flex; flex-direction: column; background: var(--surface); border-radius: var(--radius-win); overflow: hidden; pointer-events: auto; box-shadow: var(--shadow); min-width: 420px; min-height: 260px; animation: win-in .18s cubic-bezier(.2, .8, .2, 1); }
 @keyframes win-in { from { transform: scale(.965) translateY(6px); opacity: 0; } }
 .win.max { left: 0 !important; top: 0 !important; width: 100% !important; height: calc(100% - 76px) !important; border-radius: 0 0 14px 14px; }
-#device.console .win.max { height: calc(100% - 76px) !important; }
+#device.console.full .win.max { height: calc(100% - 76px) !important; }
 .win.min { display: none; }
 .win-bar { height: 44px; flex-shrink: 0; display: flex; align-items: center; gap: 11px; padding-left: 12px; background: var(--surface-2); border-bottom: 1px solid var(--line); cursor: default; }
 .win:not(.focus) .win-bar { opacity: .85; }

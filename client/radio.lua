@@ -1,4 +1,4 @@
--- Handfunkgerät: pma-voice-Kanäle, Lautstärke, FMS-Status über Tasten, Notrufknopf
+-- Handfunkgerät: Kanäle (pma-voice / SaltyChat / YaCA, siehe client/voice.lua), Lautstärke, FMS-Status, Notrufknopf
 
 Radio = {
     on = false, open = false,
@@ -28,19 +28,13 @@ function RadioPushState()
 end
 local pushState = RadioPushState
 
-local function voice(fn, ...)
-    if GetResourceState('pma-voice') ~= 'started' then return end
-    local ok, err = pcall(function(...) exports['pma-voice'][fn](exports['pma-voice'], ...) end, ...)
-    if not ok and Config.Debug then print('[ds_polizei] pma-voice:', fn, err) end
-end
-
 local function joinChannel(ch)
     if restricted[ch] and not OnDuty then
         Nui('radioFlash', { text = 'KEIN ZUGRIFF', sub = 'Nur im Dienst' })
-        voice('setRadioChannel', 0)
+        Voice.SetChannel(0)
         return false
     end
-    voice('setRadioChannel', ch)
+    Voice.SetChannel(ch)
     return true
 end
 
@@ -48,13 +42,13 @@ function RadioPower(state)
     if state and not hasRadio() then return Notify('Du hast kein Funkgerät dabei.', 'error') end
     Radio.on = state
     if state then
-        voice('setVoiceProperty', 'radioEnabled', true)
-        voice('setRadioVolume', Radio.volume)
+        Voice.Enable(true)
+        Voice.SetVolume(Radio.volume)
         joinChannel(Radio.channel)
         PlaySoundFrontend(-1, 'Start_Squelch', 'CB_RADIO_SFX', true)
     else
-        voice('setRadioChannel', 0)
-        voice('setVoiceProperty', 'radioEnabled', false)
+        Voice.SetChannel(0)
+        Voice.Enable(false)
         PlaySoundFrontend(-1, 'End_Squelch', 'CB_RADIO_SFX', true)
     end
     pushState()
@@ -125,7 +119,7 @@ RegisterNUICallback('radio', function(data, cb)
         pushState()
     elseif a == 'volume' then
         Radio.volume = math.max(0, math.min(100, Radio.volume + (tonumber(data.delta) or 0)))
-        voice('setRadioVolume', Radio.volume)
+        Voice.SetVolume(Radio.volume)
         pushState()
     elseif a == 'status' then
         local s = tonumber(data.value)
