@@ -53,12 +53,21 @@ function h(html) {
 
 function now() { return Math.floor(Date.now() / 1000) + S.timeOffset; }
 function pad(n) { return String(n).padStart(2, '0'); }
-function fmtDate(ts) { if (!ts) return '–'; const d = new Date(ts * 1000); return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+function fmtDate(ts) {
+    if (!ts) return '–';
+    const d = new Date(ts * 1000), hm = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    if (window.I18N && I18N.lang === 'en') return `${pad(d.getMonth() + 1)}/${pad(d.getDate())}/${d.getFullYear()} ${hm}`;
+    return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${hm}`;
+}
 function fmtTime(ts) { if (!ts) return '–'; const d = new Date(ts * 1000); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; }
 function fmtDuration(sec) { sec = Math.max(0, Math.floor(sec)); return `${pad(Math.floor(sec / 3600))}:${pad(Math.floor(sec / 60) % 60)}:${pad(sec % 60)}`; }
-function fmtMinutes(min) { min = Number(min) || 0; const hh = Math.floor(min / 60); return hh > 0 ? `${hh} Std. ${min % 60} Min.` : `${min} Min.`; }
-function ago(ts) { const d = now() - ts; if (d < 60) return 'gerade eben'; if (d < 3600) return `vor ${Math.floor(d / 60)} Min.`; if (d < 86400) return `vor ${Math.floor(d / 3600)} Std.`; return fmtDate(ts); }
-function money(n) { return Number(n || 0).toLocaleString('de-DE') + ' $'; }
+function fmtMinutes(min) { min = Number(min) || 0; const hh = Math.floor(min / 60); return t(hh > 0 ? `${hh} Std. ${min % 60} Min.` : `${min} Min.`); }
+function ago(ts) { const d = now() - ts; if (d < 60) return t('gerade eben'); if (d < 3600) return t(`vor ${Math.floor(d / 60)} Min.`); if (d < 86400) return t(`vor ${Math.floor(d / 3600)} Std.`); return fmtDate(ts); }
+function money(n) {
+    const lang = window.I18N ? I18N.lang : 'de';
+    if (lang === 'en') return '$' + Number(n || 0).toLocaleString('en-US');
+    return Number(n || 0).toLocaleString(lang === 'pl' ? 'pl-PL' : 'de-DE') + ' $';
+}
 function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
 function initials(name) { return String(name || '?').split(/\s+/).map(p => p[0]).slice(0, 2).join('').toUpperCase(); }
 

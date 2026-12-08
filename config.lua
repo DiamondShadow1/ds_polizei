@@ -5,6 +5,12 @@ Config = {}
 ---------------------------------------------------------------------
 Config.Debug = false
 
+-- Sprache / Language / Język (ab 5.1): 'en' = English, 'de' = Deutsch, 'pl' = Polski
+-- Übersetzungen stehen in locales/en.json und locales/pl.json (Schlüssel = deutscher Text) und lassen sich dort anpassen.
+Config.Locale = 'en'
+-- Jeder Beamte kann im MDT unter Einstellungen seine eigene Sprache wählen (false = immer Config.Locale)
+Config.AllowPlayerLocale = true
+
 -- Jobs, die als Polizei zählen: [jobname] = Kurzbezeichnung
 Config.Jobs = {
     police = 'POL',
@@ -587,6 +593,54 @@ Config.Interaction = {
     parkingFine     = 'Falschparken / Behinderung',   -- beim Strafzettel am Fahrzeug schon ausgewählt (Name aus Config.Fines)
     -- Hände hoch für alle Spieler (Durchsuchen geht nur, wenn die Person gefesselt ist, die Hände oben hat oder am Boden liegt)
     handsUp         = { enabled = true, key = 'X' },
+}
+
+---------------------------------------------------------------------
+-- SKY PHONE: Notruf per Handy (ab 5.1)
+-- Wer die Polizei-Nummer in Sky Phone anruft (z. B. 911), landet als Einsatz in der Leitstelle.
+-- Beamte im Dienst werden automatisch für Firmenanrufe erreichbar; wer am Leitstellen-PC sitzt, klingelt zuerst.
+-- Standort: nur ein ungefährer Bereich beim Anruf (Funkzelle) – kein Live-Tracking.
+-- In sky_phone: Firma "police" mit ServiceLine.Number = "911" und CanCall = true (Phone configurator oder Config.Companies).
+---------------------------------------------------------------------
+Config.SkyPhone = {
+    enabled          = true,
+    resource         = 'sky_phone',
+    company          = 'police',   -- Firmen-ID in sky_phone (Config.Companies.Definitions)
+    number           = nil,        -- Anzeige im Einsatztitel; nil = Config.Dispatch.emergencyCommand
+    autoAvailability = true,       -- Einstempeln = für Notrufe erreichbar, Ausstempeln = nicht mehr
+    dispatcherPriority = true,     -- am Leitstellen-PC zuerst klingeln (Disponent)
+    createCall       = true,       -- eingehender Anruf → Einsatz im MDT
+    assignOnAnswer   = true,       -- wer abnimmt, wird dem Einsatz zugewiesen
+    areaRadius       = 150,        -- Meter: Kreis auf der Karte (die echte Position liegt irgendwo darin)
+    priority         = 2,
+    missedPriority   = 1,          -- nicht angenommener Anruf: Priorität hochstufen (nil = unverändert)
+    retrySeconds     = 60,         -- Beamte ohne Handy/SIM werden in diesem Abstand erneut angemeldet
+}
+
+---------------------------------------------------------------------
+-- PULSMESSGERÄT (ab 5.1)
+-- Item benutzen oder [ALT] → „Puls messen“: Vitalmonitor mit EKG, Puls, SpO2, Blutdruck, Atmung, Temperatur.
+-- Erkennt Anstrengung (Rennen), Verletzungen/Blutverlust, Bewusstlosigkeit und Tod.
+-- Die gemessene Person kann per Taste nervös reagieren (Rollenspiel bei der Vernehmung) – der Puls steigt sichtbar.
+---------------------------------------------------------------------
+Config.Pulse = {
+    enabled       = true,
+    item          = 'pulsoximeter',
+    requireDuty   = true,          -- Polizei: nur im Dienst
+    extraJobs     = { ambulance = true },   -- diese Jobs dürfen das Gerät ebenfalls benutzen (ohne Akte)
+    distance      = 2.5,
+    measureTime   = 4000,          -- ms zum Anlegen
+    liveSeconds   = 45,            -- so lange läuft der Monitor
+    readInterval  = 2000,          -- ms zwischen zwei Messungen
+    resting       = { 58, 82 },    -- Ruhepuls-Bereich (jede Person hat ihren festen Wert darin)
+    exertionBpm   = 55,            -- + Puls bei voller Anstrengung
+    nervousKey    = 'G',           -- Taste der gemessenen Person (false = aus)
+    nervousBpm    = 34,            -- + Puls bei voller Nervosität
+    nervousDecay  = 14,            -- Sekunden, bis sich der Puls wieder beruhigt
+    nervousCooldown = 8,
+    deadFlatline  = true,          -- tot = Nulllinie (false = kaum tastbarer Puls)
+    sound         = true,          -- Piepton pro Herzschlag
+    saveToFile    = true,          -- [E] = Messung in der Personenakte vermerken
 }
 
 ---------------------------------------------------------------------

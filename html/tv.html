@@ -181,6 +181,7 @@ footer .tk span::after { content: '•'; color: var(--blue2); margin-left: 52px;
 <div id="ngAlarm" class="hidden"></div>
 <div id="escAlarm" class="hidden"></div>
 <div id="ngBanner" class="hidden"></div>
+<script src="js/i18n.js"></script>
 <script>
 /* Schärfe/Größe: ?s = Großschrift für den Seiteninhalt (passt eine Seite nicht, wird sie bis Normalgröße verkleinert),
    ?z = Renderauflösung (z. B. 1.5 = 1920×1080 für die Nahansicht) */
@@ -190,6 +191,7 @@ footer .tk span::after { content: '•'; color: var(--blue2); margin-left: 52px;
     window.TVHOLD = Math.max(1, +q.get('hold') || 1);   // Nahansicht: Seiten wechseln langsamer
     const z = Math.min(3, Math.max(0.5, +q.get('z') || 1));
     if (z !== 1) document.documentElement.style.zoom = z;
+    window.TVLANG = q.get('lang') || 'de';
 })();
 </script>
 <script>
@@ -225,7 +227,7 @@ let D = null, W = null, pages = [], idx = 0, pageT = 0, pageDur = 12000, recv = 
 function tick() {
     const d = new Date();
     $('#clk').textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
-    $('#dat').textContent = `${WT[d.getDay()]}, ${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`;
+    $('#dat').textContent = `${t(WT[d.getDay()])}, ${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`;
     document.querySelectorAll('[data-rest]').forEach(el => { el.textContent = dur(Number(el.dataset.rest) - (el.dataset.on === '1' ? (Date.now() - recv) / 1000 : 0)); });
     if (pages.length) {
         const p = Math.min(1, (Date.now() - pageT) / pageDur);
@@ -297,7 +299,7 @@ function overflowing(el) {
     }
     return false;
 }
-function fitPage(el) {
+function fitPage(el) { if (window.I18N && I18N.lang !== 'de') I18N.node(el);
     const S = window.TVSCALE || 1;
     el.style.zoom = S > 1.01 ? S : '';
     if (S <= 1.01) return;
@@ -370,7 +372,9 @@ window.addEventListener('message', e => {
     } else if (m.action === 'weather') setWeather(m.data);
     else if (m.action === 'alarm') setAlarm(m.data);
     else if (m && m.action === 'page' && pages.length) show(idx + (m.dir || 1));
+    else if (m.action === 'lang') I18N.fetchLoad(m.lang);
 });
+I18N.fetchLoad(window.TVLANG);
 setInterval(tick, 250);
 tick();
 requestAnimationFrame(tkLoop);

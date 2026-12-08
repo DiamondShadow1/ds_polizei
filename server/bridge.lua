@@ -6,10 +6,9 @@ function DS.Log(...)
     if Config.Debug then print('^3[ds_polizei]^0', ...) end
 end
 
+-- Benachrichtigung an einen Spieler (wird beim Spieler in seine Sprache übersetzt, siehe client/bridge.lua)
 function DS.Notify(src, msg, ntype, duration)
-    TriggerClientEvent('ox_lib:notify', src, {
-        title = Config.OrgShort, description = msg, type = ntype or 'inform', duration = duration or 5000,
-    })
+    TriggerClientEvent('ds_polizei:notify', src, msg, ntype or 'inform', duration or 5000)
 end
 
 function DS.GetPlayer(src) return ESX.GetPlayerFromId(src) end

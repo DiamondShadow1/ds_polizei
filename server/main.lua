@@ -127,7 +127,7 @@ DS.Action('init', { duty = false }, function(ctx)
             canDelete = DS.Can(ctx, 'deleteRecords'),
             canViewAllDuty = DS.Can(ctx, 'viewAllDuty'),
         },
-        org = { name = Config.OrgName, short = Config.OrgShort, logo = Config.OrgLogo, wallpaper = Config.MDT.wallpaper },
+        org = { name = Config.OrgName, short = Config.OrgShort, logo = Config.OrgLogo, wallpaper = Config.MDT.wallpaper, emergency = Config.Dispatch.emergencyCommand },
         fms = fms,
         fines = Config.Fines,
         recordTypes = Config.RecordTypes,
@@ -167,11 +167,11 @@ RegisterNetEvent('ds_polizei:mdtState', function(open, consoleIndex)
         local console = Config.Dispatch.consoles[tonumber(consoleIndex) or 0]
         local ped = GetPlayerPed(src)
         if console and DS.Context(src) and #(GetEntityCoords(ped) - console.coords) < Config.Dispatch.consoleRadius + 3.0 then
-            Dispatchers[src] = true
+            if not Dispatchers[src] then Dispatchers[src] = true if DS.PhoneDispatcher then DS.PhoneDispatcher(src) end end
             return
         end
     end
-    Dispatchers[src] = nil
+    if Dispatchers[src] then Dispatchers[src] = nil if DS.PhoneDispatcher then DS.PhoneDispatcher(src) end end
 end)
 
 AddEventHandler('playerDropped', function()

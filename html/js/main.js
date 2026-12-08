@@ -29,7 +29,7 @@ function updateTray() {
     document.getElementById('trayClock').innerHTML = `${pad(d.getHours())}:${pad(d.getMinutes())}<small>${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}</small>`;
     const days = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
     const months = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
-    document.getElementById('deskClock').innerHTML = `<b>${pad(d.getHours())}:${pad(d.getMinutes())}</b><span>${days[d.getDay()]}, ${d.getDate()}. ${months[d.getMonth()]}</span>
+    document.getElementById('deskClock').innerHTML = `<b>${pad(d.getHours())}:${pad(d.getMinutes())}</b><span>${I18N.lang === 'de' ? `${days[d.getDay()]}, ${d.getDate()}. ${months[d.getMonth()]}` : d.toLocaleDateString(I18N.lang === 'pl' ? 'pl-PL' : 'en-US', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
         <em class="${S.dutyStart ? '' : 'off'}"><i class="fa-solid fa-circle"></i>${S.dutyStart ? `Im Dienst seit ${fmtTime(S.dutyStart)} Uhr${me ? ', ' + esc(me.callsign) : ''}` : 'Nicht eingestempelt'}</em>`;
 }
 
@@ -139,6 +139,8 @@ window.addEventListener('message', ({ data: msg }) => {
         case 'radarFlash': Lidar.flash(); break;
         case 'radarCapture': Bus.emit('radar', d); break;
         case 'jail': JailHud.update(d); break;
+        case 'pulse': Pulse.message(d); break;
+        case 'i18n': S.i18n = Object.assign(S.i18n || {}, d); I18N.load(d.lang, d.dict); break;
     }
 });
 
@@ -173,4 +175,4 @@ WM.order = (() => {
 Radio.init();
 applyWallpaper();
 setInterval(() => { if (S.open) updateTray(); }, 1000);
-post('ready');
+post('ready').then(r => { if (r && r.lang) { S.i18n = r; I18N.load(r.lang, r.dict); } });

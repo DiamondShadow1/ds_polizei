@@ -121,6 +121,9 @@
     </div>
     <div id="radarFlash"></div>
 
+    <!-- Pulsmessgerät: Vitalmonitor -->
+    <div id="pulseMon" class="hidden"></div>
+
     <!-- kleine Funkanzeige, wenn das Gerät weggesteckt ist -->
     <!-- Haft-Anzeige (Häftlinge) -->
     <div id="jailHud" class="hidden"></div>
@@ -131,8 +134,10 @@
         <span id="hudStatus" class="hud-status"></span>
     </div>
 
+    <script src="js/i18n.js"></script>
     <script src="vendor/three/three.bundle.js"></script>
     <script src="js/util.js"></script>
+    <script src="js/icons.js"></script>
     <script src="js/evidence3d.js"></script>
     <script src="js/wm.js"></script>
     <script src="js/apps.js"></script>
@@ -150,6 +155,7 @@
     <script src="js/ermittlung.js"></script>
     <script src="js/jail.js"></script>
     <script src="js/radio.js"></script>
+    <script src="js/puls.js"></script>
     <script src="js/main.js"></script>
 </body>
 </html>

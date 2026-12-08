@@ -107,7 +107,7 @@ lib.callback.register('ds_polizei:armoryIssue', function(src, weapon)
     local ok = exports.ox_inventory:AddItem(src, weapon, 1, {
         serial = serial,
         registered = ('%s · %s'):format(Config.OrgShort, holder),
-        description = ('Dienstwaffe %s – ausgegeben an %s'):format(Config.OrgShort, holder),
+        description = T(('Dienstwaffe %s – ausgegeben an %s'):format(Config.OrgShort, holder)),
         durability = 100, ammo = 0,
     })
     if not ok then

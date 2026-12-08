@@ -2,6 +2,14 @@
 
 Alle Änderungen an ds_polizei. Die neueste Version steht oben.
 
+## [5.1.0] – Sprachen, Sky-Phone-Notruf, Pulsmessgerät, neue Symbole (08.12.2026)
+- **Sprachen:** English (neuer Standard), Deutsch, Polski. Jeder Beamte wählt seine Sprache im MDT (*Einstellungen*), `Config.Locale`, `Config.AllowPlayerLocale`. Übersetzt werden MDT, Wachen-TV, Benachrichtigungen, ox_lib-Menüs und -Dialoge, Blips, Chat-Hilfen und Tastenbelegungen. Wörterbücher: `locales/en.json`, `locales/pl.json` (Schlüssel = deutscher Text).
+- **Sky Phone:** Anrufe bei der Polizei-Firma (z. B. 911) werden zum Einsatz mit ungefährem Bereich (Kreis, kein Live-Tracking). Dienst = Anrufbereitschaft, Leitstellen-PC = Disponent, Annahme weist zu, verpasste Anrufe → Prio 1. `Config.SkyPhone`.
+- **Pulsmessgerät** (`pulsoximeter`): Vitalmonitor mit EKG, Pulswelle, Puls, SpO₂, Blutdruck, Atmung, Temperatur; erkennt Anstrengung, Blutverlust, Bewusstlosigkeit, Tod. Nervöse Reaktion der gemessenen Person mit [G], Vermerk in der Personenakte mit [E]. Auch per [ALT]. `Config.Pulse`.
+- **Neue Programm-Symbole** auf Desktop, Dock, Startmenü und Fenstern.
+- Notruf-Titel nutzt jetzt den eingestellten Befehl (z. B. „Notruf 911“ statt fest „110“).
+- `DS.Notify` läuft jetzt über `ds_polizei:notify`, damit Nachrichten in der Sprache des Spielers erscheinen.
+
 ## [4.7.0] – Interaktion mit [ALT] (08.12.2026)
 - [ALT] halten + Linksklick auf Person oder Fahrzeug (oder ox_target, wenn es läuft).
 - Person: Handschellen, Führen, Tragen, ins Fahrzeug setzen / herausholen, Durchsuchen (ox_inventory), Bußgeld vor Ort mit Bußgeldbescheid, Fingerabdruck, Schmauchspuren.

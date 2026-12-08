@@ -164,6 +164,10 @@ WM.register({
             });
             if (layers.calls) openCalls.forEach(c => {
                 const p = toPx(c.coords.x, c.coords.y);
+                if (c.area) {   // ungefährer Bereich (z. B. Notruf über Sky Phone)
+                    const q = toPx(c.coords.x + c.area, c.coords.y), r = Math.max(10, Math.abs(q.x - p.x) * t.s);
+                    markers.appendChild(h(`<div class="lm-area p${c.priority}" style="left:${p.x * t.s + t.x}px;top:${p.y * t.s + t.y}px;width:${r * 2}px;height:${r * 2}px"></div>`));
+                }
                 const m = h(`<i class="lm-call p${c.priority} fa-solid fa-location-dot" title="#${c.id} ${esc(c.title)}" style="left:${p.x * t.s + t.x}px;top:${p.y * t.s + t.y}px"></i>`);
                 m.onclick = () => WM.open('leitstelle', { call: c.id });
                 markers.appendChild(m);

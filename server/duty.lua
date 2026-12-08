@@ -25,6 +25,7 @@ local function startDuty(src)
     DS.Notify(src, ('Eingestempelt um %s Uhr. Gute Schicht!'):format(os.date('%H:%M', now)), 'success')
     TriggerClientEvent('ds_polizei:dutyChanged', src, true, now)
     DS.BroadcastDispatch()
+    if DS.PhoneDuty then DS.PhoneDuty(src, true) end
     DS.SendEvidenceSnapshot(src)
     if DS.SendPlates then DS.SendPlates(src) end
     return true
@@ -64,6 +65,7 @@ local function endDuty(src, silent)
     if unit and unit.call then DS.UnassignUnit(src, unit.call) end
 
     if DS.BodycamStop then DS.BodycamStop(src) end
+    if DS.PhoneDuty and GetPlayerName(src) then DS.PhoneDuty(src, false) end
     Duty[src], Units[src], Dispatchers[src] = nil, nil, nil
     if GetPlayerName(src) then
         setDutyState(src, false)

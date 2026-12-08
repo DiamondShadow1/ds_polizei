@@ -167,7 +167,7 @@ local function giveDoc(src, doc)
     doc.gedruckt, doc.gedrucktVon = now, J.name
     MySQL.insert.await('INSERT INTO ds_polizei_dokumente (id, typ, titel, daten, erstellt_von, erstellt_am) VALUES (?, ?, ?, ?, ?, ?)',
         { id, doc.typ, DS.Clean(doc.titel or '', 150), DS.Json(doc), doc.aussteller or J.name, now })
-    inv:AddItem(src, Config.Items.document, 1, { label = ('%s %s'):format(doc.typ, doc.nr), description = ('Für: %s\n%s'):format(doc.empfaenger or '', os.date('%d.%m.%Y %H:%M', now)), docId = id })
+    inv:AddItem(src, Config.Items.document, 1, { label = ('%s %s'):format(T(doc.typ), doc.nr), description = T(('Für: %s\n%s'):format(doc.empfaenger or '', os.date('%d.%m.%Y %H:%M', now))), docId = id })
 end
 
 local function nr(id) return ('JV-%05d'):format(id) end

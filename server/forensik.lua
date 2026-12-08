@@ -198,6 +198,7 @@ end)
 -- SCHMAUCHSPUREN
 ---------------------------------------------------------------------
 local GSR = {}   -- [identifier] = os.time() des letzten Schusses
+function DS.LastShotAt(src) local id = DS.GetIdentifier(src) return id and GSR[id] or nil end   -- für das Pulsmessgerät
 
 function DS.OnShotFired(src)
     if not Config.GSR.enabled then return end

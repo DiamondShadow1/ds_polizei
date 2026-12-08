@@ -16,12 +16,14 @@ local function rtName(model) return (TV.models or {})[model] or 'tvscreen' end
 
 -- Nahansicht: derselbe Bildschirm gestochen scharf als Vollbild (eigene DUI in Bildschirmauflösung)
 local view = nil            -- { dui, txd, tv }
-local function duiUrl(s, z, hold) return ('nui://%s/html/tv.html?s=%s&z=%s&hold=%s'):format(RES, s, z, hold or 1) end
+local function duiUrl(s, z, hold) return ('nui://%s/html/tv.html?s=%s&z=%s&hold=%s&lang=%s'):format(RES, s, z, hold or 1, Locale.lang) end
 local function sendAll(msg)
     local s = json.encode(msg)
     if dui then SendDuiMessage(dui, s) end
     if view and view.dui then SendDuiMessage(view.dui, s) end
 end
+
+AddEventHandler('ds_polizei:localeChanged', function(lang) sendAll({ action = 'lang', lang = lang }) end)
 
 local function notify(text, typ) Notify(text, typ) end
 local TVW = TV.weather or {}

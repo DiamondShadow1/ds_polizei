@@ -2,9 +2,11 @@
 
 **Komplettes Polizei-System für FiveM (ESX Legacy)** – Desktop-MDT im Tablet, Leitstelle mit FMS-Status, Handfunkgerät,
 Spurensicherung mit Kriminaltechnischem Labor, Ermittlungen, Verkehrsüberwachung, Waffenkammer mit Seriennummern,
-eine ingame einstellbare Dienstgarage, Fahrzeugortung per GPS-Sender, persönliche Spinde, Justizvollzug mit Ausbruch, Wachen-TV und Interaktion mit [ALT] (Handschellen, Durchsuchen, Strafzettel …).
+eine ingame einstellbare Dienstgarage, Fahrzeugortung per GPS-Sender, persönliche Spinde, Justizvollzug mit Ausbruch, Wachen-TV, Interaktion mit [ALT] (Handschellen, Durchsuchen, Strafzettel …), Notruf per Sky Phone und ein Pulsmessgerät mit Vitalmonitor.
 
-![Version](https://img.shields.io/badge/Version-4.7.0-2f7bff) ![ESX Legacy](https://img.shields.io/badge/Framework-ESX%20Legacy-1f2a3a) ![ox](https://img.shields.io/badge/ox__lib%20%7C%20ox__inventory%20%7C%20oxmysql-required-1f2a3a) ![Lizenz](https://img.shields.io/badge/Lizenz-GPL--3.0-1f9d61) ![Sprache](https://img.shields.io/badge/Sprache-Deutsch-555)
+**English · Deutsch · Polski** – every officer picks their own language in the MDT (default: English).
+
+![Version](https://img.shields.io/badge/Version-5.1.0-2f7bff) ![ESX Legacy](https://img.shields.io/badge/Framework-ESX%20Legacy-1f2a3a) ![ox](https://img.shields.io/badge/ox__lib%20%7C%20ox__inventory%20%7C%20oxmysql-required-1f2a3a) ![Lizenz](https://img.shields.io/badge/Lizenz-GPL--3.0-1f9d61) ![Sprache](https://img.shields.io/badge/Sprache-English%20%7C%20Deutsch%20%7C%20Polski-555)
 
 ![Desktop](docs/screenshots/desktop.jpg)
 
@@ -27,6 +29,7 @@ Ausführliche Dokumentation mit Bildern: [`docs/ds_polizei_Dokumentation.pdf`](d
 - [Waffenkammer & Dienstgarage](#waffenkammer--dienstgarage)
 - [Fahrzeugortung, Spinde & Funk](#fahrzeugortung-spinde--funk)
 - [Kartenbild für die Live-Map](#kartenbild-für-die-live-map)
+- [Neu in Version 5.1](#neu-in-version-51--sprachen-sky-phone-notruf-pulsmessgerät-neue-symbole)
 - [Interaktion mit [ALT]](#interaktion-mit-alt-ab-470)
 - [Justizvollzug / Jail](#justizvollzug--jail-ab-450)
 - [Wachen-TV](#wachen-tv-ab-450)
@@ -53,6 +56,9 @@ Ausführliche Dokumentation mit Bildern: [`docs/ds_polizei_Dokumentation.pdf`](d
 | **Asservatenkammer** | ox_inventory-Lager in der Wache. |
 | **Wachen-TV** | Ab 4.5.0: Fernseher in der Wache mit Lagebild (Einsätze, Einheiten, FMS), Fahndung, Dienstanweisungen, Justizvollzug und Wetter vom Server. Aufstellen mit `/pdtv`. |
 | **Justizvollzug (Jail)** | Ab 4.5.0: Haft im Bolingbroke Penitentiary. Einliefern über das MDT, am Ped oder mit `/jail`, Effekten einziehen und zurückgeben, Haftkleidung, Haftanzeige, Arbeit verkürzt die Haft, Haftbescheid und Entlassungsschein. Ab 4.6: Gefängnis-Zone, schwerer Ausbruch, Fluchtalarm mit Haftbefehl und 60 Sek. GPS-Fußfessel. |
+| **Sprachen** | Ab 5.1.0: English (Standard), Deutsch, Polski. Jeder Beamte wählt seine Sprache im MDT; Übersetzungen in `locales/*.json`. |
+| **Sky-Phone-Notruf** | Ab 5.1.0: Anruf bei der Polizei-Nummer in Sky Phone → Einsatz mit ungefährem Bereich (kein Live-Tracking), Beamte im Dienst automatisch erreichbar, Leitstellen-PC klingelt zuerst. |
+| **Pulsmessgerät** | Ab 5.1.0: Item `pulsoximeter` oder [ALT] → „Puls messen“. Vitalmonitor mit EKG, SpO₂, Blutdruck; erkennt Anstrengung, Schock, Bewusstlosigkeit, Tod. Nervöse Reaktion per [G] für Vernehmungen. |
 | **Interaktion mit [ALT]** | Ab 4.7.0: [ALT] halten, auf Person oder Fahrzeug schauen, Linksklick (oder ox_target). Handschellen, Führen, Tragen, ins Fahrzeug setzen, Durchsuchen, Bußgeld, Fingerabdruck, Schmauchspuren; am Fahrzeug Abfrage, Strafzettel an den Halter, öffnen, Kofferraum. Hände hoch mit **X**. |
 | **Stempeluhr** | **E** an der Stempeluhr: ein-/ausstempeln. Beim Ausstempeln Gehalt nach Rang und Minuten aus `society_police`, Lohnsteuer optional über ein Steuer-Script (siehe `Config.Economy`). |
 | **Bodycam** | **F11** / `/bodycam`. Live-Zugriff der Leitstelle, Aufnahmen als Bildfolge (braucht screenshot-basic). |
@@ -88,6 +94,8 @@ Die ausführliche Beschreibung jeder Funktion steht im [CHANGELOG](CHANGELOG.md)
 | ![Fuhrpark](docs/screenshots/fuhrpark.jpg) **Fuhrpark** – Dienstfahrzeuge im Einsatz | ![Live-Map](docs/screenshots/livemap.jpg) **Live-Map** – Einheiten, Einsätze, Blitzer (Kartenbild selbst einfügen) |
 | ![Labor](docs/screenshots/labor.jpg) **Labor** – Probeneingang, Auswertung, Gutachten | ![Fingerabdruck](docs/screenshots/fingerabdruck.jpg) **Gutachten** – Fingerabdruck mit AFIS-Vergleich |
 | ![Blitzer](docs/screenshots/blitzer.jpg) **Verkehrsüberwachung** – Blitzerfoto | ![Lidar](docs/screenshots/lidar.jpg) **Laserpistole** – Anzeige beim Messen |
+| ![Notruf per Sky Phone](docs/screenshots/leitstelle_telefon.jpg) **Notruf per Sky Phone** – Einsatz mit ungefährem Bereich (English) | ![Pulsmessgerät](docs/screenshots/pulsmessgeraet.jpg) **Pulsmessgerät** – Vitalmonitor mit EKG |
+| ![Sprachen](docs/screenshots/sprachen.jpg) **Sprachen** – English, Deutsch, Polski pro Beamtem | |
 
 Alle Bilder mit Beispieldaten. Behördenname, Kürzel, Logo und Hintergrund stellst du in der `config.lua` ein.
 
@@ -251,6 +259,40 @@ Ohne `html/img/map/` (oder mit `tiles = false` in `Config.LiveMap`) nutzt die Li
 `html/img/map.jpg`. Reinzoomen ist auf die Auflösung der Karte begrenzt, damit man nicht in Pixelmatsch landet.
 
 Ohne jedes Kartenbild zeigt die Live-Map ein Raster – Positionen funktionieren trotzdem.
+
+## Neu in Version 5.1 – Sprachen, Sky-Phone-Notruf, Pulsmessgerät, neue Symbole
+
+### Sprachen: English · Deutsch · Polski
+- **Standard ist English** (`Config.Locale = 'en'`), umstellbar auf `'de'` oder `'pl'`.
+- **Jeder Beamte wählt seine eigene Sprache** im MDT unter *Einstellungen → Sprache · Language · Język* (wird pro Spieler gespeichert). Abschalten mit `Config.AllowPlayerLocale = false`.
+- Übersetzt wird alles, was der Spieler sieht: MDT, Leitstelle, Funkgerät, Labor, Ausdrucke, Wachen-TV, Benachrichtigungen, Menüs ([ALT], ox_lib-Dialoge, Fortschrittsbalken), Blip-Namen, Chat-Hilfen und Tastenbelegungen.
+- Die Übersetzungen liegen in `locales/en.json` und `locales/pl.json`. **Schlüssel = deutscher Text**, Wert = Übersetzung, `{0} {1}` sind Platzhalter. Einfach Werte ändern – fehlt ein Eintrag, erscheint der deutsche Text.
+- Zahlen, Geld und Datum folgen der Sprache (English: `$1,250`, `12/08/2026`).
+
+### Sky Phone: Notruf per Handy (911)
+- Ruft jemand in **Sky Phone** die Polizei-Nummer an (Firma `police`, Nummer z. B. `911`), entsteht sofort ein **Einsatz „Notruf 911 (Telefon)“** in der Leitstelle – mit Nummer (oder „Unterdrückte Nummer“), Straße und einem **ungefähren Bereich** (Kreis ca. 150 m, Stand beim Anruf, **kein Live-Tracking**). Auf der Live-Map und als Blip erscheint der Kreis.
+- **Einstempeln = für Notrufe erreichbar**, Ausstempeln = nicht mehr. Wer am **Leitstellen-PC** sitzt, klingelt zuerst (Disponent).
+- Nimmt ein Beamter ab, wird er dem Einsatz automatisch zugewiesen; Annahme, Dauer und verpasste Anrufe stehen im Einsatzprotokoll. Nicht angenommene Notrufe werden auf **Prio 1** hochgestuft.
+- Wer beim Einstempeln kein Handy oder keine registrierte SIM hat, bekommt einen Hinweis und wird jede Minute erneut angemeldet.
+- Einstellungen: `Config.SkyPhone`. In Sky Phone muss die Firma `police` (Job `police`) mit `ServiceLine.Number = "911"` und `CanCall = true` existieren (Standard in Sky Phone).
+
+### Pulsmessgerät (Item `pulsoximeter`)
+- Item benutzen oder **[ALT] → „Puls messen“** an einer Person: Nach dem Anlegen öffnet sich ein **Vitalmonitor** mit laufendem **EKG**, Pulswelle, **Puls, SpO₂, Blutdruck, Atmung und Temperatur**, Rhythmus und Bewusstsein – mit Piepton pro Herzschlag und Alarm.
+- Erkennt **körperliche Anstrengung** (gerade gerannt), **Verletzungen/Blutverlust** (Schock-Hinweis), **Bewusstlosigkeit** und **Tod** (Nulllinie).
+- **Vernehmung:** Die gemessene Person kann mit **[G]** nervös reagieren – der Puls steigt sichtbar und beruhigt sich wieder. Handschellen und kürzliches Schießen erhöhen den Puls ebenfalls. Der Monitor zeigt dann „Puls ohne körperliche Ursache erhöht – Person wirkt angespannt oder nervös“.
+- **[E]** vermerkt die Messung in der Personenakte (Werte kommen vom Server), **[⌫]** nimmt das Gerät ab. Der Rettungsdienst (`extraJobs`) darf das Gerät ebenfalls benutzen.
+- Einstellungen: `Config.Pulse`.
+
+```lua
+['pulsoximeter'] = {
+    label = 'Pulsoximeter', weight = 150, stack = false, close = true,
+    description = 'Misst Puls, Sauerstoff und Blutdruck',
+    client = { export = 'ds_polizei.usePulse' },
+},
+```
+
+### Neue Programm-Symbole
+- Alle 24 Programme haben **eigene, gezeichnete Symbole** im gleichen Stil: leuchtende Kacheln mit Tiefe, Glanz und Lichtschweif beim Überfahren – auf dem Desktop, im Dock, im Startmenü und in der Fensterleiste. Das Desktop-Design bleibt wie es ist.
 
 ## Interaktion mit [ALT] (ab 4.7.0)
 Im Dienst **[ALT] halten**, auf eine Person oder ein Fahrzeug schauen (rot umrandet) und **Linksklick** → Menü. Läuft **ox_target**, hängen sich die Optionen dort ein (gleiches Auge, gleiche Taste).

@@ -1,7 +1,7 @@
 /* Desktop-Symbole: Programme und Ordner der Dateiablage, verschiebbar, mit Kontextmenü */
 const Desk = {
     KEY: 'dsp_desk_v1',     // { pos: { id: [spalte, zeile] }, hidden: [appId] }
-    CW: 102, CH: 100,       // Rastergröße
+    CW: 102, CH: 110,       // Rastergröße
     sel: null,
 
     st() { try { return JSON.parse(pref(this.KEY) || '{}'); } catch (e) { return {}; } },
@@ -12,7 +12,7 @@ const Desk = {
         const st = this.st(), hidden = st.hidden || [];
         const apps = WM.visibleApps().filter(a => a.desk !== false && !hidden.includes(a.id)).map(a => ({
             id: 'app:' + a.id, kind: 'app', app: a, title: a.title,
-            icon: `<span class="di-app" style="background:${a.color}"><i class="${a.icon}"></i></span>`,
+            icon: appIcon(a, 'desk'),
         }));
         const folders = (Files.tree ? Files.tree.folders : []).map(f => ({
             id: 'dir:' + f.id, kind: 'dir', folder: f, title: f.name, icon: Files.folderIcon(f, 'desk'),

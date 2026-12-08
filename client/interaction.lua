@@ -118,6 +118,9 @@ local P = {
     { name = 'gsr', label = 'Schmauchspurentest', icon = 'vial',
         show = function() return ForensikGsr ~= nil and hasItem(Config.Items.gsrKit) end,
         run = function(ped) ForensikGsr(sid(ped)) end },
+    { name = 'pulse', label = 'Puls messen', icon = 'heart-pulse',
+        show = function() return PulseMeasure ~= nil and Config.Pulse and Config.Pulse.enabled ~= false and hasItem(Config.Pulse.item) end,
+        run = function(ped) PulseMeasure(sid(ped)) end },
 }
 
 ---------------------------------------------------------------------

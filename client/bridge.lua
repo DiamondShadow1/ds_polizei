@@ -14,6 +14,9 @@ function Notify(msg, ntype, duration)
     lib.notify({ title = Config.OrgShort, description = msg, type = ntype or 'inform', duration = duration or 5000 })
 end
 
+-- Nachrichten vom Server (DS.Notify)
+RegisterNetEvent('ds_polizei:notify', function(msg, ntype, duration) Notify(msg, ntype, duration) end)
+
 RegisterNetEvent('esx:playerLoaded', function(xPlayer) PlayerData = xPlayer end)
 RegisterNetEvent('esx:setJob', function(job)
     PlayerData.job = job

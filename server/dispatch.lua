@@ -54,6 +54,7 @@ function DS.CreateCall(data)
         priority = math.max(1, math.min(3, tonumber(data.priority) or 2)),
         origin = data.origin or 'system',
         caller = data.caller and DS.Clean(data.caller, 80) or nil,
+        area = tonumber(data.area) and math.floor(tonumber(data.area)) or nil,   -- ungefährer Bereich (Meter), z. B. Telefon-Notruf
         created = os.time(),
         status = 'offen',
         units = {},
@@ -208,13 +209,13 @@ RegisterNetEvent('ds_polizei:emergencyCall', function(text, street)
     local onDuty = 0
     for _ in pairs(Duty) do onDuty = onDuty + 1 end
     DS.CreateCall({
-        title = 'Notruf 110', description = text, street = street,
+        title = 'Notruf ' .. Config.Dispatch.emergencyCommand, description = text, street = street,
         coords = GetEntityCoords(GetPlayerPed(src)), priority = 2, origin = 'notruf', caller = DS.GetName(src),
     })
     if onDuty > 0 then
-        DS.Notify(src, 'Notruf 110: Ihr Anruf wurde an die Leitstelle weitergeleitet. Bleiben Sie, wo Sie sind.', 'success', 7000)
+        DS.Notify(src, ('Notruf %s: Ihr Anruf wurde an die Leitstelle weitergeleitet. Bleiben Sie, wo Sie sind.'):format(Config.Dispatch.emergencyCommand), 'success', 7000)
     else
-        DS.Notify(src, 'Notruf 110: Ihr Anruf wurde aufgenommen, derzeit ist aber keine Streife im Dienst.', 'warning', 7000)
+        DS.Notify(src, ('Notruf %s: Ihr Anruf wurde aufgenommen, derzeit ist aber keine Streife im Dienst.'):format(Config.Dispatch.emergencyCommand), 'warning', 7000)
     end
 end)
 

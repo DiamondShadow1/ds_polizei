@@ -668,8 +668,16 @@ WM.register({
     render(body) {
         let wallNow = pref('dsp_wall', 'auto');
         if (wallNow === 'auto') wallNow = S.org.wallpaper ? 'w-photo' : '';
+        const FLAG = {
+            de: '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#ffce00"/><rect width="30" height="13.33" fill="#dd0000"/><rect width="30" height="6.67" fill="#000"/></svg>',
+            en: `<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#b22234"/><g fill="#fff">${[1, 3, 5, 7, 9, 11].map(i => `<rect y="${i * 20 / 13}" width="30" height="${20 / 13}"/>`).join('')}</g><rect width="13" height="${20 * 7 / 13}" fill="#3c3b6e"/></svg>`,
+            pl: '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#dc143c"/><rect width="30" height="10" fill="#fff"/></svg>',
+        };
+        const langs = (S.i18n && S.i18n.allow !== false && S.i18n.languages) || [];
         body.innerHTML = `<div class="main">
-            <h3 class="h" style="margin-top:0">Rufname</h3>
+            ${langs.length ? `<h3 class="h no-i18n" style="margin-top:0"><i class="fa-solid fa-language"></i> Sprache · Language · Język</h3>
+            <div class="lang-pick no-i18n" data-langs>${langs.map(l => `<button data-lang="${l.code}" class="${I18N.lang === l.code ? 'on' : ''}">${FLAG[l.code] || ''}<span>${esc(l.label)}</span></button>`).join('')}</div>` : ''}
+            <h3 class="h" style="${langs.length ? '' : 'margin-top:0'}">Rufname</h3>
             <p class="lead" style="margin-bottom:10px">Erscheint in der Leitstelle, auf der Live-Map und auf dem Funkgerät.</p>
             <div style="display:flex;gap:8px;max-width:360px"><input class="inp" data-cs value="${esc(S.me.callsign || '')}" placeholder="z. B. ADAM-12" maxlength="16"><button class="btn primary" data-save>Speichern</button></div>
             <h3 class="h">Design</h3>
@@ -704,6 +712,13 @@ WM.register({
             b.classList.add('on');
             setPref('dsp_wall', b.dataset.w);
             applyWallpaper();
+        });
+        body.querySelectorAll('[data-lang]').forEach(b => b.onclick = async () => {
+            const r = await post('setLang', { lang: b.dataset.lang });
+            if (!r || !r.lang) return;
+            S.i18n = Object.assign(S.i18n || {}, r);
+            I18N.load(r.lang, r.dict);
+            body.querySelectorAll('[data-lang]').forEach(x => x.classList.toggle('on', x.dataset.lang === r.lang));
         });
         body.querySelectorAll('[data-theme]').forEach(b => b.onclick = () => {
             body.querySelectorAll('[data-theme]').forEach(x => x.classList.remove('on'));

@@ -241,8 +241,8 @@ const Ev3D = (() => {
     function fingerprintTexture(seed) {
         return canvasTex(512, 640, g => {
             g.fillStyle = '#f7f5ef'; g.fillRect(0, 0, 512, 640);
-            g.fillStyle = '#1c2a44'; g.font = 'bold 26px Barlow, sans-serif'; g.fillText('SPURENSICHERUNGSFOLIE', 28, 48);
-            g.font = '20px Barlow, sans-serif'; g.fillStyle = '#5b6576'; g.fillText('Daktyloskopische Spur', 28, 78);
+            g.fillStyle = '#1c2a44'; g.font = 'bold 26px Barlow, sans-serif'; g.fillText(t('SPURENSICHERUNGSFOLIE'), 28, 48);
+            g.font = '20px Barlow, sans-serif'; g.fillStyle = '#5b6576'; g.fillText(t('Daktyloskopische Spur'), 28, 78);
             g.save(); g.translate(256, 360);
             g.strokeStyle = 'rgba(20,20,24,.82)'; g.lineWidth = 3.2;
             let s = seed % 97 + 3;

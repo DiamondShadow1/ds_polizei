@@ -148,10 +148,22 @@ local function resolveModels(list)
     for _, v in ipairs(list or {}) do v.modelLabel = modelLabel(v.model) end
 end
 
+local function i18nPayload()
+    local d = Locale.dicts[Locale.lang] or Locale.Load(Locale.lang)
+    return { lang = Locale.lang, dict = d.raw, allow = Config.AllowPlayerLocale ~= false, languages = Locale.Languages }
+end
+
 RegisterNUICallback('ready', function(_, cb)
     NuiReady = true
-    cb({})
+    cb(i18nPayload())
 end)
+
+-- Sprache im MDT umstellen (Einstellungen)
+RegisterNUICallback('setLang', function(data, cb)
+    if Config.AllowPlayerLocale ~= false and type(data) == 'table' then Locale.SetPlayer(data.lang) end
+    cb(i18nPayload())
+end)
+AddEventHandler('ds_polizei:localeChanged', function() Nui('i18n', i18nPayload()) end)
 
 RegisterNUICallback('action', function(body, cb)
     local res = lib.callback.await('ds_polizei:action', false, body.name, body.data or {})

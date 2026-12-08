@@ -29,7 +29,7 @@ const WM = {
         const off = (this.wins.length % 6) * 28;
         const el = h(`<div class="win">
             <div class="win-bar">
-                <div class="ic" style="background:${app.color}"><i class="${app.icon}"></i></div>
+                ${appIcon(app, 'bar')}
                 <div class="win-title">${esc(app.title)}</div>
                 <div class="win-ctl">
                     <button class="m" title="Minimieren"><i class="fa-solid fa-minus"></i></button>
@@ -127,7 +127,7 @@ const WM = {
             const visible = w && !w.el.classList.contains('min');
             const active = w && this.active === w && visible;
             const badge = app.badge ? app.badge() : 0;
-            const b = h(`<button class="dock-app ${w ? 'run' : ''} ${active ? 'active' : ''}"><div class="ic" style="background:${app.color}"><i class="${app.icon}"></i></div>${badge ? `<span class="badge">${badge > 99 ? '99+' : badge}</span>` : ''}<span class="tip">${esc(app.title)}</span></button>`);
+            const b = h(`<button class="dock-app ${w ? 'run' : ''} ${active ? 'active' : ''}">${appIcon(app, 'dock')}${badge ? `<span class="badge">${badge > 99 ? '99+' : badge}</span>` : ''}<span class="tip">${esc(app.title)}</span></button>`);
             b.onclick = () => {
                 if (!w) return this.open(app.id);
                 if (active) { w.el.classList.add('min'); this.active = null; this.renderTasks(); }
@@ -162,7 +162,7 @@ const WM = {
         const draw = q => {
             grid.innerHTML = '';
             this.visibleApps().filter(a => !q || a.title.toLowerCase().includes(q)).forEach(app => {
-                const it = h(`<button class="sm-item"><div class="ic" style="background:${app.color}"><i class="${app.icon}"></i></div>${esc(app.title)}</button>`);
+                const it = h(`<button class="sm-item">${appIcon(app, 'menu')}${esc(app.title)}</button>`);
                 it.onclick = () => { this.toggleStart(false); this.open(app.id); };
                 grid.appendChild(it);
             });

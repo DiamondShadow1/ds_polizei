@@ -8,7 +8,7 @@ local myServerId = GetPlayerServerId(PlayerId())
 RegisterCommand(Config.Dispatch.emergencyCommand, function(_, args)
     local text = table.concat(args, ' ')
     if text == '' then
-        local input = lib.inputDialog('Notruf 110', {
+        local input = lib.inputDialog('Notruf ' .. Config.Dispatch.emergencyCommand, {
             { type = 'textarea', label = 'Was ist passiert?', required = true, min = 3, max = 300 },
         })
         if not input then return end
@@ -17,6 +17,12 @@ RegisterCommand(Config.Dispatch.emergencyCommand, function(_, args)
     TriggerServerEvent('ds_polizei:emergencyCall', text, StreetAt(GetEntityCoords(PlayerPedId())))
 end, false)
 TriggerEvent('chat:addSuggestion', '/' .. Config.Dispatch.emergencyCommand, 'Polizei-Notruf wählen', { { name = 'Text', help = 'Was ist passiert?' } })
+
+-- Straßenname für einen Punkt (Sky-Phone-Notruf: ungefährer Bereich)
+lib.callback.register('ds_polizei:streetAt', function(c)
+    if type(c) ~= 'table' or not tonumber(c.x) then return nil end
+    return StreetAt(vector3(c.x + 0.0, c.y + 0.0, (c.z or 0) + 0.0))
+end)
 
 ---------------------------------------------------------------------
 -- Einsatz-Blips
@@ -33,8 +39,15 @@ local function tempCallBlip(call, sprite, color)
     BeginTextCommandSetBlipName('STRING')
     AddTextComponentSubstringPlayerName(('#%d %s'):format(call.id or 0, call.title or 'Einsatz'))
     EndTextCommandSetBlipName(blip)
+    local area
+    if call.area then   -- ungefährer Bereich statt genauem Punkt
+        area = AddBlipForRadius(c.x + 0.0, c.y + 0.0, c.z + 0.0, call.area + 0.0)
+        SetBlipColour(area, call.priority == 1 and 1 or 47)
+        SetBlipAlpha(area, 90)
+    end
     SetTimeout(Config.Dispatch.callBlipTime * 1000, function()
         if DoesBlipExist(blip) then RemoveBlip(blip) end
+        if area and DoesBlipExist(area) then RemoveBlip(area) end
     end)
 end
 

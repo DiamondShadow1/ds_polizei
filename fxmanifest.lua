@@ -10,13 +10,14 @@ name 'ds_polizei'
 author 'DiamondShadow'
 license 'GPL-3.0'
 description 'Polizei-System für ESX: Desktop-MDT, Leitstelle, Funk, Forensik-Labor, Ermittlungen, Verkehrsüberwachung, Waffenkammer, Dienstgarage, Justizvollzug (Jail), Wachen-TV'
-version '4.7.0'
+version '5.1.0'
 
 shared_scripts {
     '@ox_lib/init.lua',
     'config.lua',
     'config_ermittlung.lua',
     'shared/weapons.lua',
+    'shared/locale.lua',
 }
 
 server_scripts {
@@ -45,6 +46,8 @@ server_scripts {
     'server/jail.lua',
     'server/tv.lua',
     'server/interaction.lua',
+    'server/skyphone.lua',
+    'server/puls.lua',
 }
 
 client_scripts {
@@ -70,11 +73,13 @@ client_scripts {
     'client/jail.lua',
     'client/tv.lua',
     'client/interaction.lua',
+    'client/puls.lua',
 }
 
 ui_page 'html/index.html'
 
 files {
+    'locales/*.json',
     'html/index.html',
     'html/tv.html',
     'html/css/*.css',

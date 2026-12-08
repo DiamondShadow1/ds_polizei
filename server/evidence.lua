@@ -64,8 +64,8 @@ function DS.StoreEvidenceBag(src, evType, street, coords, data, needBag)
     street = DS.Clean(street or '', 120)
     if needBag then inv:RemoveItem(src, Config.Items.bagEmpty, 1) end
     inv:AddItem(src, Config.Items.bagFull, 1, {
-        label = 'Beweistüte – ' .. (TYPE_LABEL[evType] or 'Spur'),
-        description = ('Asservat %s\nFundort: %s\nGesichert: %s, %s'):format(id, street ~= '' and street or 'unbekannt', officer, os.date('%d.%m.%Y %H:%M', now)),
+        label = T('Beweistüte – ' .. (TYPE_LABEL[evType] or 'Spur')),
+        description = T(('Asservat %s\nFundort: %s\nGesichert: %s, %s'):format(id, street ~= '' and street or 'unbekannt', officer, os.date('%d.%m.%Y %H:%M', now))),
         evidence = id,
         evtype = evType,
     })
@@ -189,8 +189,8 @@ lib.callback.register('ds_polizei:collectEvidence', function(src, id)
     local now, officer = os.time(), DS.GetName(src)
     inv:RemoveItem(src, Config.Items.bagEmpty, 1)
     inv:AddItem(src, Config.Items.bagFull, 1, {
-        label = 'Beweistüte – ' .. (TYPE_LABEL[ev.type] or 'Spur'),
-        description = ('Asservat %s\nFundort: %s\nGesichert: %s, %s'):format(id, ev.street ~= '' and ev.street or 'unbekannt', officer, os.date('%d.%m.%Y %H:%M', now)),
+        label = T('Beweistüte – ' .. (TYPE_LABEL[ev.type] or 'Spur')),
+        description = T(('Asservat %s\nFundort: %s\nGesichert: %s, %s'):format(id, ev.street ~= '' and ev.street or 'unbekannt', officer, os.date('%d.%m.%Y %H:%M', now))),
         evidence = id,
         evtype = ev.type,
     })
@@ -380,8 +380,8 @@ lib.callback.register('ds_polizei:labRetrieve', function(src, id)
     local summary = {}
     for _, l in ipairs(res.lines or {}) do summary[#summary + 1] = l[1] .. ': ' .. l[2] end
     inv:AddItem(src, Config.Items.bagFull, 1, {
-        label = 'Beweistüte – ' .. (TYPE_LABEL[row.typ] or 'Spur') .. ' (ausgewertet)',
-        description = ('Asservat %s\n%s'):format(id, table.concat(summary, '\n')),
+        label = T('Beweistüte – ' .. (TYPE_LABEL[row.typ] or 'Spur') .. ' (ausgewertet)'),
+        description = T(('Asservat %s\n%s'):format(id, table.concat(summary, '\n'))),
         evidence = id, evtype = row.typ,
     })
     MySQL.update.await("UPDATE ds_polizei_beweise SET status = 'abgeholt' WHERE id = ?", { id })

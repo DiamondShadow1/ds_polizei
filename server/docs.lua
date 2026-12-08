@@ -94,8 +94,8 @@ function DS.GiveDocument(target, kind, refId, byName)
     MySQL.insert.await('INSERT INTO ds_polizei_dokumente (id, typ, titel, daten, erstellt_von, erstellt_am) VALUES (?, ?, ?, ?, ?, ?)',
         { id, doc.typ, DS.Clean(doc.titel or '', 150), DS.Json(doc), byName, now })
     inv:AddItem(target, Config.Items.document, 1, {
-        label = ('%s %s'):format(doc.typ, doc.nr),
-        description = ('%s%s\nAusgedruckt %s'):format(doc.empfaenger and ('Für: ' .. doc.empfaenger .. '\n') or '', doc.titel ~= doc.typ and doc.titel or '', os.date('%d.%m.%Y %H:%M', now)),
+        label = ('%s %s'):format(T(doc.typ), doc.nr),
+        description = T(('%s%s\nAusgedruckt %s'):format(doc.empfaenger and ('Für: ' .. doc.empfaenger .. '\n') or '', doc.titel ~= doc.typ and doc.titel or '', os.date('%d.%m.%Y %H:%M', now))),
         docId = id,
     })
     return id

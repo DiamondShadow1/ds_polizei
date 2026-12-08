@@ -1,6 +1,6 @@
 /* Leitstelle: Einsätze, Einheiten, FMS-Status, Zuweisung */
 const PRIO = { 1: ['Prio 1', 'red', '#d93a3f'], 2: ['Prio 2', 'amber', '#e8a317'], 3: ['Prio 3', 'blue', '#2b6fd0'] };
-const ORIGIN = { notruf: 'Notruf 110', leitstelle: 'Leitstelle', system: 'automatische Meldung', notruf_beamter: 'Notrufknopf Funkgerät', beamter_verletzt: 'automatisch: Beamter verletzt' };
+const ORIGIN = { get notruf() { return 'Notruf ' + ((S.org && S.org.emergency) || '911'); }, telefon: 'Sky Phone (Anruf)', leitstelle: 'Leitstelle', system: 'automatische Meldung', notruf_beamter: 'Notrufknopf Funkgerät', beamter_verletzt: 'automatisch: Beamter verletzt' };
 
 function unitBySrc(src) { return S.dispatch.units.find(u => u.src === src); }
 function myUnit() { return unitBySrc(S.me.src); }
@@ -32,7 +32,7 @@ WM.register({
             const closed = calls.filter(c => c.status !== 'offen');
             body.querySelector('[data-open]').textContent = open.length;
             callsBox.innerHTML = '';
-            if (!calls.length) callsBox.innerHTML = '<div class="empty"><i class="fa-solid fa-mug-hot"></i>Keine Einsätze. Notrufe über 110 und automatische Meldungen erscheinen hier sofort.</div>';
+            if (!calls.length) callsBox.innerHTML = '<div class="empty"><i class="fa-solid fa-mug-hot"></i>Keine Einsätze. Notrufe und automatische Meldungen erscheinen hier sofort.</div>';
             const row = c => {
                 const p = PRIO[c.priority] || PRIO[2];
                 const r = h(`<div class="row ls-call ${selected === c.id ? 'sel' : ''} ${c.status !== 'offen' ? 'closed' : ''}" style="--prio:${p[2]}">
@@ -77,7 +77,8 @@ WM.register({
                 <div class="lead"><i class="fa-solid fa-location-dot"></i> ${esc(c.street)}</div>
                 <div class="kv" style="margin-top:14px">
                     <div>Eingang</div><div>${fmtTime(c.created)} Uhr (${ago(c.created)})</div>
-                    <div>Quelle</div><div>${esc(ORIGIN[c.origin] || c.origin)}${c.caller ? ', ' + esc(c.caller) : ''}</div>
+                    <div>Quelle</div><div>${c.origin === 'telefon' ? '<i class="fa-solid fa-phone-volume"></i> ' : ''}${esc(t(ORIGIN[c.origin] || c.origin))}${c.caller ? ', ' + esc(t(c.caller)) : ''}</div>
+                    ${c.area ? `<div>Standort</div><div>Ungefährer Bereich, ca. ${c.area} m Radius (Funkzelle beim Anruf, kein Live-Standort)</div>` : ''}
                     <div>Meldung</div><div style="white-space:pre-wrap">${esc(c.description || '–')}</div>
                 </div>
                 <div class="btns" style="margin:14px 0">
