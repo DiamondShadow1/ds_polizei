@@ -133,10 +133,10 @@ local function closestPlayer(dist)
     return pid and GetPlayerServerId(pid) or nil
 end
 
-local function useScanner()
+local function useScanner(forced)
     if busy then return end
     if not OnDuty then return Notify('Du musst im Dienst sein.', 'error') end
-    local target = closestPlayer(FP.scanDistance)
+    local target = forced or closestPlayer(FP.scanDistance)
     if not target then return Notify('Niemand in der Nähe.', 'error') end
     busy = true
     local done = lib.progressBar({
@@ -161,14 +161,15 @@ local function useScanner()
     lib.alertDialog({ header = 'Fingerabdruckscanner', content = table.concat(text, '  \n'), centered = true })
 end
 exports('useFingerprintScanner', function() CreateThread(useScanner) end)
+function ForensikScan(target) useScanner(target) end   -- für das [ALT]-Menü
 
 ---------------------------------------------------------------------
 -- Schmauchspuren
 ---------------------------------------------------------------------
-local function useGsr()
+local function useGsr(forced)
     if busy then return end
     if not OnDuty then return Notify('Du musst im Dienst sein.', 'error') end
-    local target = closestPlayer(Config.GSR.testDistance)
+    local target = forced or closestPlayer(Config.GSR.testDistance)
     if not target then return Notify('Niemand in der Nähe.', 'error') end
     busy = true
     local done = lib.progressBar({
@@ -182,6 +183,7 @@ local function useGsr()
     Notify(msg or (ok and 'Probe genommen.' or 'Fehlgeschlagen.'), ok and 'success' or 'error')
 end
 exports('useGsrKit', function() CreateThread(useGsr) end)
+function ForensikGsr(target) useGsr(target) end
 
 -- Schwimmen wäscht Rückstände ab
 CreateThread(function()

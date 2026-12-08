@@ -34,6 +34,12 @@ Config.Permissions = {
     manageArmory    = 3,   -- Waffenkammer: Dienstwaffen anderer Beamter als zurückgegeben/verloren buchen
     manageFleet     = 3,   -- Fuhrpark: ausgeparkte Dienstfahrzeuge einziehen
     vehicleTrack    = 0,   -- Fahrzeugortung per Kennzeichen (GPS-Sender)
+    jail            = 0,   -- Justizvollzug: Personen einliefern
+    jailEdit        = 2,   -- Haftzeit eines Insassen ändern
+    jailRelease     = 3,   -- vorzeitig entlassen
+    jailOffline     = 3,   -- Person einliefern, die gerade nicht in der Stadt ist (wird beim Einloggen eingeliefert)
+    manageTV        = 4,   -- Wachen-TV aufstellen und entfernen (/pdtv)
+    jailZone        = 4,   -- Gefängnis-Zone abstecken (/jailzone)
 }
 
 ---------------------------------------------------------------------
@@ -443,9 +449,145 @@ Config.Bodycam = {
 }
 
 ---------------------------------------------------------------------
--- GEWAHRSAM (Zellenbuch im MDT, ohne Teleport – verträgt sich mit eurem Jail-Script)
+-- GEWAHRSAM (Zellenbuch im MDT für die Zellen der Wache, ohne Teleport). Haft im Gefängnis: Config.Jail
 ---------------------------------------------------------------------
 Config.Cells = { 'Zelle 1', 'Zelle 2', 'Zelle 3', 'Zelle 4', 'Zelle 5', 'Ausnüchterung', 'Vernehmung' }
+
+---------------------------------------------------------------------
+-- JUSTIZVOLLZUG / JAIL (ab 4.5.0)
+-- Haft im Bolingbroke Penitentiary: Einlieferung über das MDT (Programm „Justizvollzug“) oder am Ped
+-- der Einlieferung, Effekten werden eingezogen und bei der Entlassung zurückgegeben, Haftkleidung,
+-- Arbeit verkürzt die Haft, Fluchtversuche werden erkannt. 1 Hafteinheit (HE) = unitSeconds Sekunden.
+-- Andere Scripte (z. B. ds_doj): exports.ds_polizei:JailPlayer(src oder identifier, minuten, grund, von)
+---------------------------------------------------------------------
+Config.Jail = {
+    enabled      = true,
+    name         = 'Bolingbroke Penitentiary',   -- Name der Anstalt (HUD, Dokumente)
+    unitSeconds  = 60,          -- Sekunden pro Hafteinheit (60 = 1 HE ist 1 Minute)
+    maxUnits     = 600,         -- Höchststrafe pro Einlieferung
+    requireDuty  = true,        -- Einliefern nur im Dienst
+    targetRadius = 6.0,         -- so nah muss die festgenommene Person beim Beamten stehen
+    offlineCounts = false,      -- true = Haftzeit läuft auch, wenn die Person nicht in der Stadt ist
+    loginDelay   = 8,           -- Sekunden nach dem Einloggen, dann geht es zurück in die Zelle
+    closeWarrants = true,       -- aktive Haftbefehle der Person beim Einliefern als vollstreckt schließen
+    documents    = true,        -- Haftbescheid bei der Einlieferung, Entlassungsschein bei der Entlassung (Item pol_dokument)
+
+    -- Effekten: Inventar wird eingezogen und bei der Entlassung zurückgegeben
+    confiscate   = true,
+    keepItems    = { 'id_card', 'driver_license' },   -- diese Items behält der Häftling
+
+    -- Gefängnis: Mittelpunkt + Radius (Fluchterkennung), Plätze im Hof, Entlassungsort   (BITTE PRÜFEN)
+    prison = {
+        center  = vec3(1693.3, 2569.5, 45.55),
+        radius  = 170.0,
+        spawns  = { vec4(1661.0, 2524.7, 45.56, 260.0), vec4(1650.8, 2540.6, 45.56, 230.0), vec4(1655.0, 2545.5, 45.56, 230.0),
+                    vec4(1697.1, 2525.6, 45.56, 187.0), vec4(1673.1, 2519.8, 45.56, 230.0) },
+        release = vec4(1848.1, 2586.1, 45.67, 270.0),
+        blip    = { sprite = 189, color = 47, scale = 0.8 },
+    },
+
+    -- Einlieferung am Ped: Beamter steht mit der festgenommenen Person am Ped und drückt [E]  (BITTE PRÜFEN)
+    -- Liegt der Punkt nicht im Gefängnis (z. B. Wache), wird die Person direkt nach Bolingbroke überstellt.
+    intake = {
+        { label = 'Einlieferung Bolingbroke', coords = vec4(1840.2, 2579.6, 46.01, 0.0), ped = 's_m_m_prisguard_01' },
+        { label = 'Zellentrakt Mission Row',  coords = vec4(464.6, -1002.0, 24.91, 90.0), ped = 's_m_y_cop_01' },
+    },
+    intakeRadius = 2.5,
+
+    -- Gefängnis-Zone: Wer sie verlässt, flüchtet. Im Spiel genauer abstecken mit /jailzone (Polygon am Zaun entlang),
+    -- sonst gilt der Kreis aus prison.center + prison.radius.
+    -- Flucht: Wer die Zone verlässt, ist geflohen (kein Zurück-Teleport).
+    --   'alarm'    = jedes Verlassen der Zone ist eine Flucht (Standard)
+    --   'teleport' = nur nach einem gelungenen Ausbruch – sonst zurück in den Hof + penaltyUnits Zusatzzeit
+    -- Bei einer Flucht: Einsatz Prio 1 mit Fluchtort, Meldung + Blip für alle Beamten im Dienst, automatischer Haftbefehl, Alarm am Wachen-TV.
+    -- gps: Die Fußfessel sendet die Position des Geflohenen `seconds` Sekunden lang live an alle Beamten im Dienst
+    --      (alle `interval` Sekunden), danach bleibt die letzte Position `lastSeconds` Sekunden auf der Karte.
+    -- Zurück in den Hof geht es nur noch nach dem Aufwachen im Krankenhaus (Tod in Haft).
+    escape = { mode = 'alarm', penaltyUnits = 10, notifyPolice = true, blipSeconds = 180,
+               gps = { enabled = true, seconds = 60, interval = 3, lastSeconds = 180 } },
+
+    -- Ausbruch (bewusst schwer): Werkzeug finden → an einer Schwachstelle mehrere schwere Geschicklichkeitstests + Fortschritt →
+    -- danach bleiben `window` Sekunden, um die Zone zu verlassen (mit `exit` direkt auf die andere Seite der Mauer). Fehlschlag: Werkzeug bricht evtl., Zusatzzeit, Wachen werden aufmerksam.
+    breakout = {
+        enabled  = true,
+        item     = 'feile', itemLabel = 'Feile',   -- Item in ox_inventory eintragen (README); fehlt es, wird intern gezählt
+        findChanceWork = 0.03,   -- 3 % Chance pro erledigter Arbeit, Werkzeug zu finden
+        searchChance   = 0.05,   -- 5 % Chance beim Durchsuchen einer Stelle
+        searchCooldown = 900,    -- Sekunden, bis dieselbe Stelle wieder durchsucht werden kann
+        search = {               -- unauffällige Stellen ohne Markierung   (BITTE PRÜFEN)
+            { label = 'Mülltonne an der Kantine',  coords = vec3(1700.5, 2535.0, 45.56) },
+            { label = 'Werkzeugkiste Hausmeister', coords = vec3(1640.5, 2525.0, 45.56) },
+            { label = 'Matratze in der Zelle',     coords = vec3(1676.0, 2548.0, 45.56) },
+        },
+        minPolice  = 2,          -- so viele Polizisten müssen im Dienst sein
+        minServed  = 300,        -- Sekunden seit Einlieferung/Einloggen, bevor ein Ausbruch geht
+        cooldown   = 900,        -- Sekunden zwischen zwei Versuchen
+        checks     = { 'medium', 'hard', 'hard', 'hard', 'hard' },   -- ox_lib-Geschicklichkeitstests
+        keys       = { 'w', 'a', 's', 'd' },
+        duration   = 30000,      -- ms Fortschritt nach den Tests
+        breakChance = 0.5,       -- Fehlschlag: Werkzeug bricht
+        failPenaltyUnits = 5,    -- Fehlschlag: Zusatzzeit
+        noticeChance = 0.25,     -- Wachen hören schon beim Versuch etwas (Meldung ohne Namen an die Polizei)
+        noticeFailChance = 0.6,  -- Fehlschlag wird gemeldet (mit Namen)
+        window     = 120,        -- Sekunden nach dem Ausbruch, um aus der Zone zu kommen (der Häftling landet direkt hinter der Mauer)
+        points = {               -- Schwachstellen ohne Markierung. Ohne exit landet man automatisch 12 m hinter der Zonengrenze; exit = vec4(...) für einen festen Ausgang   (BITTE PRÜFEN)
+            { label = 'Zaun am Sportplatz',     action = 'Zaun aufschneiden', coords = vec3(1646.0, 2534.0, 45.56) },
+            { label = 'Lüftungsschacht Küche',  action = 'Gitter abschrauben', coords = vec3(1709.0, 2547.0, 45.56) },
+            { label = 'Abwasserkanal Hof',      action = 'Gully aufbrechen',  coords = vec3(1683.0, 2512.0, 45.56), duration = 45000 },
+        },
+    },
+
+    -- Arbeit im Gefängnis: jede erledigte Aufgabe verkürzt die Haft
+    work = {
+        enabled  = true,
+        reduce   = 45,          -- Sekunden weniger Haft pro Aufgabe
+        duration = 12000,       -- ms pro Aufgabe
+        cooldown = 60,          -- Sekunden, bis dieselbe Stelle wieder geht
+        spots = {               -- BITTE PRÜFEN
+            { label = 'Hof fegen',          coords = vec3(1664.0, 2531.0, 45.56), scenario = 'WORLD_HUMAN_JANITOR' },
+            { label = 'Unkraut jäten',      coords = vec3(1691.0, 2520.5, 45.56), scenario = 'WORLD_HUMAN_GARDENER_PLANT' },
+            { label = 'Müll einsammeln',    coords = vec3(1705.0, 2540.0, 45.56), scenario = 'PROP_HUMAN_BUM_BIN' },
+            { label = 'Wände schrubben',    coords = vec3(1650.5, 2548.5, 45.56), scenario = 'WORLD_HUMAN_MAID_CLEAN' },
+        },
+    },
+
+    -- Haftkleidung (Kleidungsteile des Freemode-Peds: [Komponente] = { Modell, Textur })
+    outfit = {
+        male   = { [1] = { 0, 0 }, [3] = { 0, 0 }, [4] = { 3, 7 }, [5] = { 0, 0 }, [6] = { 12, 12 }, [7] = { 0, 0 }, [8] = { 15, 0 }, [9] = { 0, 0 }, [10] = { 0, 0 }, [11] = { 146, 0 } },
+        female = { [1] = { 0, 0 }, [3] = { 2, 0 }, [4] = { 3, 15 }, [5] = { 0, 0 }, [6] = { 66, 5 }, [7] = { 0, 0 }, [8] = { 3, 0 }, [9] = { 0, 0 }, [10] = { 0, 0 }, [11] = { 38, 3 } },
+    },
+
+    -- Befehle (Polizei; Ziel muss in der Nähe stehen, Server-Admins überall)
+    commands = { jail = 'jail', unjail = 'unjail', time = 'haftzeit', zone = 'jailzone' },
+    adminGroups = { admin = true, superadmin = true },
+}
+
+---------------------------------------------------------------------
+-- INTERAKTION MIT [ALT] (ab 4.7.0)
+-- Im Dienst [ALT] halten, auf eine Person oder ein Fahrzeug schauen, Linksklick → Menü.
+-- Person: Handschellen, Führen, Tragen, ins Fahrzeug setzen / herausholen, Durchsuchen, Bußgeld, Fingerabdruck, Schmauchspuren.
+-- Fahrzeug: Abfrage, Strafzettel an den Halter (z. B. Falschparken), öffnen, Kofferraum durchsuchen, Person hineinsetzen, Insassen herausholen.
+-- Läuft ox_target, erscheinen die Optionen dort (gleiches Auge, gleiche Taste) – sonst nutzt ds_polizei ein eigenes Auge.
+-- Hinweis: Wenn ein anderes Script (z. B. Pluto Police Job) schon Handschellen/Durchsuchen hat, eins davon abschalten.
+---------------------------------------------------------------------
+Config.Interaction = {
+    enabled         = true,
+    key             = 'LMENU',     -- Standardtaste fürs eigene Auge (linke ALT-Taste; jeder kann sie in den GTA-Einstellungen ändern)
+    useOxTarget     = true,        -- true = ox_target benutzen, wenn es läuft
+    requireDuty     = true,
+    personDistance  = 3.0,
+    vehicleDistance = 5.0,
+    cuffItem        = nil,         -- z. B. 'handschellen' – dann braucht man das Item (kommt beim Abnehmen zurück)
+    escortNeedsCuffs = true,       -- Führen nur bei gefesselten oder bewusstlosen Personen
+    cuffTime        = 2500,        -- ms
+    searchTime      = 3000,
+    ticketTime      = 4000,
+    unlockTime      = 8000,        -- Fahrzeug öffnen
+    ticketDocument  = true,        -- Bußgeldbescheid landet als Ausdruck im Inventar der Person (bei Strafzetteln: beim Halter, wenn er in der Stadt ist)
+    parkingFine     = 'Falschparken / Behinderung',   -- beim Strafzettel am Fahrzeug schon ausgewählt (Name aus Config.Fines)
+    -- Hände hoch für alle Spieler (Durchsuchen geht nur, wenn die Person gefesselt ist, die Hände oben hat oder am Boden liegt)
+    handsUp         = { enabled = true, key = 'X' },
+}
 
 ---------------------------------------------------------------------
 -- BEAMTER AM BODEN (automatischer Notruf)
@@ -590,5 +732,44 @@ Config.Lockers = {
     requireDuty = false,       -- true = nur im Dienst
     locations = {
         { coords = vec3(452.6, -992.8, 30.69), label = 'Mein Spind' },
+    },
+}
+
+---------------------------------------------------------------------
+-- WACHEN-TV (ab 4.5.0): Lagebild auf einem Fernseher in der Wache
+-- Zeigt im Wechsel: offene Einsätze + Einheiten mit FMS-Status, Haftbefehle + Fahndungen, Dienstanweisungen,
+-- Justizvollzug und Wetter. Beamter in Not (Status 0) erscheint als rotes Band.
+-- Aufstellen im Spiel: /pdtv (Führung ab Config.Permissions.manageTV oder Server-Admins) – Pfeiltasten, Mausrad, Enter.
+-- Entfernen: /pdtv entfernen. Achtung: Der Bildschirm ist für alle sichtbar, die davorstehen – nicht im Besucherbereich aufstellen.
+---------------------------------------------------------------------
+Config.TV = {
+    enabled     = true,
+    command     = 'pdtv',
+    distance    = 25.0,
+    refresh     = 8,            -- Sekunden zwischen zwei Aktualisierungen
+    pageSeconds = 12,
+    resolution  = { 1280, 720 },
+    -- Lesbarkeit: textScale vergrößert den Seiteninhalt (1.0 = wie bisher, 1.35 = deutlich größer). Passt eine Seite nicht,
+    -- wird nur sie automatisch bis Normalgröße zurückgenommen – es wird nichts abgeschnitten.
+    textScale   = 1.35,
+    -- Nahansicht: Wer näher als `distance` Meter am Fernseher steht, drückt [E] und sieht den Bildschirm gestochen scharf
+    -- als Vollbild in seiner Bildschirmauflösung. [←]/[→] blättern, [E]/[Backspace]/[ESC] schließt. hold = Seiten wechseln x-mal langsamer.
+    closeView   = { enabled = true, distance = 4.0, hold = 3 },
+    pages       = { lage = true, fahndung = true, brett = true, haft = true, wetter = true },
+    weather     = { enabled = true, unit = 'C' },   -- 'C' = °C, 'F' = °F
+    -- Katastrophen aus ds_naturgewalten: Alarm-Bildschirm über allem, solange die Lage läuft (Hinweise wie Manöver nur als Band)
+    disasters   = true,
+    alarmNote   = 'Alle Einheiten: Einsatzbereitschaft herstellen und Weisungen der Leitstelle abwarten.',
+    escapeMinutes = 15,   -- so lange zeigt der Wachen-TV den Alarm „Gefängnisausbruch“ (oder bis die Person wieder eingeliefert ist)
+    ticker      = { 'Eigensicherung geht vor', 'Jede Festnahme im MDT dokumentieren', 'Funkdisziplin einhalten' },
+    adminGroups = { admin = true, superadmin = true },
+    defaultModel = 'prop_tv_flat_01',
+    models = {
+        prop_tv_flat_01 = 'tvscreen', prop_tv_flat_02 = 'tvscreen', prop_tv_flat_michael = 'tvscreen',
+        ex_prop_ex_tv_flat_01 = 'ex_tvscreen', v_ilev_cin_screen = 'cinscreen',
+    },
+    screens = {
+        -- { coords = vec3(441.0, -978.0, 31.6), heading = 90.0, model = 'prop_tv_flat_01', label = 'Bereitschaftsraum' },
+        -- { coords = vec3(441.0, -978.0, 31.6), model = 'prop_tv_flat_01', existing = true },   -- vorhandener Fernseher im MLO
     },
 }

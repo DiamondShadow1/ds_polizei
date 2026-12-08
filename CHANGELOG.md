@@ -2,6 +2,54 @@
 
 Alle Änderungen an ds_polizei. Die neueste Version steht oben.
 
+## [4.7.0] – Interaktion mit [ALT] (08.12.2026)
+- [ALT] halten + Linksklick auf Person oder Fahrzeug (oder ox_target, wenn es läuft).
+- Person: Handschellen, Führen, Tragen, ins Fahrzeug setzen / herausholen, Durchsuchen (ox_inventory), Bußgeld vor Ort mit Bußgeldbescheid, Fingerabdruck, Schmauchspuren.
+- Fahrzeug: Abfrage, Strafzettel an den Halter (Falschparken), öffnen, Kofferraum durchsuchen, Person hineinsetzen, Insassen herausholen.
+- Hände hoch für alle Spieler ([X]).
+- Neu: `Config.Interaction`, Exporte `IsCuffed` / `SetCuffed`, `DS.GiveDocument`.
+
+## [4.6.2] – Wachen-TV besser lesbar (07.12.2026)
+- Großschrift für den Seiteninhalt (`Config.TV.textScale`, Standard 1.35). Passt eine Seite nicht, wird nur sie automatisch bis Normalgröße zurückgenommen.
+- Nahansicht: [E] am Fernseher zeigt den Bildschirm als Vollbild in Bildschirmauflösung; [←]/[→] blättern (`Config.TV.closeView`).
+
+## [4.6.1] – Flucht ohne Zurück-Teleport, GPS-Fußfessel (07.12.2026)
+- Kein Zurück-Teleport mehr: Wer die Gefängnis-Zone verlässt, ist geflohen (`escape.mode = 'alarm'` ist Standard). Zurück in den Hof geht es nur nach dem Aufwachen im Krankenhaus.
+- **GPS-Fußfessel:** Nach einer Flucht sehen alle Beamten im Dienst die Position des Geflohenen 60 Sekunden lang live auf der Karte, danach die letzte Position (`escape.gps`).
+- Nach einem gelungenen Ausbruch landet der Häftling automatisch hinter der Mauer (oder am festen `exit`).
+
+## [4.6.0] – Gefängnisausbruch (07.12.2026)
+- **Gefängnis-Zone** im Spiel abstecken mit `/jailzone` (Polygon am Zaun, Recht `jailZone`); ohne Zone gilt der Kreis aus der Config.
+- **Ausbruch:** Werkzeug (`feile`) bei der Arbeit oder an versteckten Suchstellen finden (selten), an Schwachstellen mit 5 schweren Geschicklichkeitstests + Fortschritt ausbrechen. Bedingungen: Polizei im Dienst, Mindesthaftzeit, Pause zwischen Versuchen. Fehlschlag kostet Zeit und oft das Werkzeug, Wachen werden aufmerksam.
+- **Flucht:** Wer nach dem Ausbruch die Zone verlässt, löst Einsatz Prio 1 mit Fluchtort, Meldung + Blip für alle Beamten im Dienst und einen Haftbefehl aus. Ohne Ausbruch → zurück + Zusatzzeit.
+- **Wachen-TV:** Vollbild-Alarm „Gefängnisausbruch“ mit Foto, Fluchtzeit, letztem Ort und Resthaft; Eintrag im Laufband.
+- Haftbuch: neuer Status „geflohen – wieder gefasst“.
+- Neue Einstellungen: `Config.Jail.breakout`, `escape.mode = 'breakout'`, `escape.blipSeconds`, `Config.TV.escapeMinutes`, Recht `jailZone`. Neue Tabelle `ds_polizei_jailzone` (automatisch).
+
+## [4.5.2] – Fix (07.12.2026)
+- Wachen-TV: Fehler `scheduler.lua:67: attempt to call a nil value (upvalue 'fn')` beim Näherkommen behoben.
+
+## [4.5.1] – Katastrophen-Alarm am Wachen-TV (07.12.2026)
+- Wird in **ds_naturgewalten** eine Katastrophe ausgelöst, zeigt der Wachen-TV einen Alarm-Bildschirm (Art, Stufe, Ort, Countdown, Warntext, Hinweise). Hinweise nur als Band.
+- Temperatur und Wind am Wachen-TV kommen aus ds_naturgewalten, wenn es läuft.
+- Neue Einstellungen: `Config.TV.disasters`, `Config.TV.alarmNote`.
+
+## [4.5.0] – Justizvollzug / Jail, Wachen-TV (07.12.2026)
+
+### Eigenes Jail-System (vorgezogen, war für 4.9.0 geplant)
+- Haft im **Bolingbroke Penitentiary**: Einliefern über das **MDT** (Programm „Justizvollzug“), am **Ped der Einlieferung** (Bolingbroke und Zellentrakt Mission Row) oder per `/jail`.
+- **Effekten** werden eingezogen und bei der Entlassung zurückgegeben, **Haftkleidung**, **Haftanzeige** mit Restzeit.
+- **Arbeit im Hof** verkürzt die Haft, **Fluchtversuche** werden erkannt (zurück + Zusatzzeit oder Alarm mit Prio-1-Einsatz und Haftbefehl).
+- Haftzeit läuft nur in der Stadt, Wiedereinlieferung beim Einloggen, Einliefern auch offline (ab Rang `jailOffline`).
+- **Haftbescheid** und **Entlassungsschein** als Dokument, Haftbefehle werden beim Einliefern geschlossen.
+- MDT: Insassen mit Live-Restzeit, Haftzeit ändern, vorzeitig entlassen, Haftbuch.
+- Exporte `JailPlayer`, `UnjailPlayer`, `IsJailed`, `GetJailTime` (z. B. für ds_doj).
+- Neue Einstellungen: `Config.Jail`, Rechte `jail`, `jailEdit`, `jailRelease`, `jailOffline`. Neue Tabelle `ds_polizei_haft` wird automatisch angelegt.
+
+### Wachen-TV
+- Fernseher in der Wache mit **Lagebild** (offene Einsätze, Einheiten mit FMS-Status), **Fahndung** (Haftbefehle mit Foto, Fahndungen), **Dienstanweisungen**, **Justizvollzug** und **Wetter vom Server**; rotes Band bei „Beamter in Not“, Laufband.
+- Aufstellen im Spiel mit `/pdtv` (Pfeiltasten, Mausrad, Enter), entfernen mit `/pdtv entfernen`; feste TVs in `Config.TV.screens`. Recht `manageTV`.
+
 ## [4.4.0] – Fahrzeugortung, Spinde, SaltyChat/YaCA, Labor-Fixes (29.11.2026)
 
 ### Fahrzeugortung mit GPS-Sender

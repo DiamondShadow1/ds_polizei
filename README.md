@@ -2,9 +2,9 @@
 
 **Komplettes Polizei-System für FiveM (ESX Legacy)** – Desktop-MDT im Tablet, Leitstelle mit FMS-Status, Handfunkgerät,
 Spurensicherung mit Kriminaltechnischem Labor, Ermittlungen, Verkehrsüberwachung, Waffenkammer mit Seriennummern,
-eine ingame einstellbare Dienstgarage, Fahrzeugortung per GPS-Sender und persönliche Spinde.
+eine ingame einstellbare Dienstgarage, Fahrzeugortung per GPS-Sender, persönliche Spinde, Justizvollzug mit Ausbruch, Wachen-TV und Interaktion mit [ALT] (Handschellen, Durchsuchen, Strafzettel …).
 
-![Version](https://img.shields.io/badge/Version-4.4.0-2f7bff) ![ESX Legacy](https://img.shields.io/badge/Framework-ESX%20Legacy-1f2a3a) ![ox](https://img.shields.io/badge/ox__lib%20%7C%20ox__inventory%20%7C%20oxmysql-required-1f2a3a) ![Lizenz](https://img.shields.io/badge/Lizenz-GPL--3.0-1f9d61) ![Sprache](https://img.shields.io/badge/Sprache-Deutsch-555)
+![Version](https://img.shields.io/badge/Version-4.7.0-2f7bff) ![ESX Legacy](https://img.shields.io/badge/Framework-ESX%20Legacy-1f2a3a) ![ox](https://img.shields.io/badge/ox__lib%20%7C%20ox__inventory%20%7C%20oxmysql-required-1f2a3a) ![Lizenz](https://img.shields.io/badge/Lizenz-GPL--3.0-1f9d61) ![Sprache](https://img.shields.io/badge/Sprache-Deutsch-555)
 
 ![Desktop](docs/screenshots/desktop.jpg)
 
@@ -27,6 +27,9 @@ Ausführliche Dokumentation mit Bildern: [`docs/ds_polizei_Dokumentation.pdf`](d
 - [Waffenkammer & Dienstgarage](#waffenkammer--dienstgarage)
 - [Fahrzeugortung, Spinde & Funk](#fahrzeugortung-spinde--funk)
 - [Kartenbild für die Live-Map](#kartenbild-für-die-live-map)
+- [Interaktion mit [ALT]](#interaktion-mit-alt-ab-470)
+- [Justizvollzug / Jail](#justizvollzug--jail-ab-450)
+- [Wachen-TV](#wachen-tv-ab-450)
 - [Für andere Scripte](#für-andere-scripte)
 - [FMS-Status](#fms-status)
 - [Performance](#performance)
@@ -41,13 +44,16 @@ Ausführliche Dokumentation mit Bildern: [`docs/ds_polizei_Dokumentation.pdf`](d
 |---|---|
 | **MDT-Tablet** | Item `mdt_tablet` oder **F6** / `/mdt`. Der Beamte hält ein Tablet-Prop in der Hand. Oberfläche wie ein Desktop mit Programmen, Fenstern, Taskleiste und Startmenü. |
 | **Leitstellen-PC** | An der Leitstelle in der Wache **E** drücken: der Desktop öffnet sich bildschirmfüllend mit der Leitstelle, ohne Tablet, mit Rechten zum Zuweisen. |
-| **Programme** | Leitstelle, Live-Map, Bodycam, Dienst-Chat, Personenauskunft, Fahrzeugabfrage, Waffenregister, Akten & Berichte, Haftbefehle & Fahndung, Bußgeldkatalog, Verkehrsüberwachung, Gewahrsamsbuch, Asservate & Labor, Ermittlungen, Waffenkammer, Fuhrpark, Personalverwaltung, Dienstzeiten, Schwarzes Brett, Statistik, Dateiablage, Notizblock, Einstellungen. |
+| **Programme** | Leitstelle, Live-Map, Bodycam, Dienst-Chat, Personenauskunft, Fahrzeugabfrage, Waffenregister, Akten & Berichte, Haftbefehle & Fahndung, Bußgeldkatalog, Verkehrsüberwachung, Gewahrsamsbuch, Justizvollzug, Asservate & Labor, Ermittlungen, Waffenkammer, Fuhrpark, Personalverwaltung, Dienstzeiten, Schwarzes Brett, Statistik, Dateiablage, Notizblock, Einstellungen. |
 | **Leitstelle** | Einsätze mit Prio 1–3, Einheiten mit FMS-Status, Alarmieren, Übernehmen, Lagemeldungen, Navigation, Sprechaufforderung **J** bei Status 5, Textnachricht aufs Funkgerät. |
 | **Notruf 110** | Jeder Spieler: `/110 Text` (ohne Text öffnet sich ein Eingabefeld). Landet sofort in der Leitstelle. |
 | **Schüsse gemeldet** | Schießt ein Zivilist, ruft mit 60 % Chance ein „Anwohner“ an (pro Gebiet mit Abklingzeit). |
 | **Spurensicherung** | Jeder Schuss wirft eine Hülse aus, Verletzungen hinterlassen Blut. Mit **Taschenlampe ausrüsten + zielen** leuchten Spuren im Lichtkegel auf, **E** sichert sie in eine leere Beweistüte. |
 | **Labor** | Gefüllte Beweistüten im Labor abgeben. Nach der Auswertung (Hülse 5 Min., Blut 8 Min.) steht das Gutachten im MDT: Kaliber, Waffentyp, **Seriennummer und registrierter Besitzer** (aus ox_inventory) bzw. DNA-Treffer. Danach kann die Tüte abgeholt werden. |
 | **Asservatenkammer** | ox_inventory-Lager in der Wache. |
+| **Wachen-TV** | Ab 4.5.0: Fernseher in der Wache mit Lagebild (Einsätze, Einheiten, FMS), Fahndung, Dienstanweisungen, Justizvollzug und Wetter vom Server. Aufstellen mit `/pdtv`. |
+| **Justizvollzug (Jail)** | Ab 4.5.0: Haft im Bolingbroke Penitentiary. Einliefern über das MDT, am Ped oder mit `/jail`, Effekten einziehen und zurückgeben, Haftkleidung, Haftanzeige, Arbeit verkürzt die Haft, Haftbescheid und Entlassungsschein. Ab 4.6: Gefängnis-Zone, schwerer Ausbruch, Fluchtalarm mit Haftbefehl und 60 Sek. GPS-Fußfessel. |
+| **Interaktion mit [ALT]** | Ab 4.7.0: [ALT] halten, auf Person oder Fahrzeug schauen, Linksklick (oder ox_target). Handschellen, Führen, Tragen, ins Fahrzeug setzen, Durchsuchen, Bußgeld, Fingerabdruck, Schmauchspuren; am Fahrzeug Abfrage, Strafzettel an den Halter, öffnen, Kofferraum. Hände hoch mit **X**. |
 | **Stempeluhr** | **E** an der Stempeluhr: ein-/ausstempeln. Beim Ausstempeln Gehalt nach Rang und Minuten aus `society_police`, Lohnsteuer optional über ein Steuer-Script (siehe `Config.Economy`). |
 | **Bodycam** | **F11** / `/bodycam`. Live-Zugriff der Leitstelle, Aufnahmen als Bildfolge (braucht screenshot-basic). |
 | **Funkgerät** | Item `polizeifunk` oder **F9** / `/funk`. Tasten **1–9 = Status**, **0 / roter NOT-Knopf = Notruf** (zweimal drücken hebt ihn auf), Pfeile = Kanal/Lautstärke, `*` Kanal direkt eingeben + `#`. Kanäle 1–10 sind nur im Dienst nutzbar. Weggesteckt zeigt eine kleine Anzeige Kanal und Status. |
@@ -246,6 +252,97 @@ Ohne `html/img/map/` (oder mit `tiles = false` in `Config.LiveMap`) nutzt die Li
 
 Ohne jedes Kartenbild zeigt die Live-Map ein Raster – Positionen funktionieren trotzdem.
 
+## Interaktion mit [ALT] (ab 4.7.0)
+Im Dienst **[ALT] halten**, auf eine Person oder ein Fahrzeug schauen (rot umrandet) und **Linksklick** → Menü. Läuft **ox_target**, hängen sich die Optionen dort ein (gleiches Auge, gleiche Taste).
+
+| Person | Fahrzeug |
+|---|---|
+| Handschellen anlegen / abnehmen | Fahrzeugabfrage (Halter, gestohlen, Fahndung, Haftbefehle des Halters) |
+| Führen / Loslassen (gefesselt oder bewusstlos) | Strafzettel an den Halter (z. B. Falschparken) – Bußgeldbescheid landet beim Halter |
+| Tragen / Absetzen | Fahrzeug öffnen (verschlossen) |
+| Ins Fahrzeug setzen / Aus dem Fahrzeug holen | Kofferraum durchsuchen (ox_inventory) |
+| Durchsuchen (gefesselt, Hände oben oder am Boden) | Geführte Person hineinsetzen |
+| Bußgeld vor Ort (Bußgeldbescheid ins Inventar) | Insassen herausholen |
+| Fingerabdruck nehmen (Scanner), Schmauchspurentest (Set) | |
+
+- Gefesselte Personen: kein Sprinten, Springen, Schießen, keine Waffen, kein Inventar, nicht selbst aus dem Fahrzeug.
+- **Hände hoch** für alle Spieler mit **[X]** (abschaltbar) – dann darf die Polizei auch ohne Handschellen durchsuchen.
+- Bußgelder laufen über das normale Bußgeldsystem (Tatbestände und Beträge aus `Config.Fines`, Recht `trafficFines`).
+- Einstellungen in `Config.Interaction` (Taste, Abstände, Zeiten, optionales Handschellen-Item `cuffItem`).
+- Exporte: Server `exports.ds_polizei:IsCuffed(src)`, `SetCuffed(src, true/false)`; Client `exports.ds_polizei:IsCuffed()`.
+- **Achtung:** Hat ein anderes Script schon Handschellen/Durchsuchen (z. B. Pluto Police Job), nur eins von beiden benutzen – sonst doppelt im Menü. Abschalten: `Config.Interaction.enabled = false`.
+
+## Justizvollzug / Jail (ab 4.5.0)
+
+Eigenes Jail-System im **Bolingbroke Penitentiary**. Einstellungen in `Config.Jail`, Rechte in `Config.Permissions` (`jail`, `jailEdit`, `jailRelease`, `jailOffline`, `jailZone`).
+
+**Einliefern – drei Wege**
+1. **MDT → Justizvollzug → „Person einliefern“:** Person suchen, Haftzeit in HE, Grund, optional Akte. Die Person muss **neben dem Beamten** stehen. Ist sie nicht in der Stadt, darf ab Rang `jailOffline` trotzdem eingeliefert werden – sie landet beim nächsten Einloggen in Haft.
+2. **Am Ped der Einlieferung** (`Config.Jail.intake`, vorbereitet: Tor von Bolingbroke und Zellentrakt Mission Row): mit der festgenommenen Person zum Ped, **[E]**, Person wählen, Haftzeit und Grund eintragen. Von der Wache aus wird direkt nach Bolingbroke überstellt.
+3. **Befehl** `/jail [ID] [HE] [Grund]` (Person in der Nähe; Server-Admins überall), `/unjail [ID]`, für Häftlinge `/haftzeit`.
+
+**Was beim Einliefern passiert**
+- Die Person kommt in den Gefängnishof und bekommt **Haftkleidung** (`Config.Jail.outfit`).
+- Ihre **Effekten** (das ganze Inventar außer `keepItems`) werden eingezogen und bei der Entlassung vollständig zurückgegeben.
+- Sie bekommt einen **Haftbescheid** als Dokument, aktive Haftbefehle werden als vollstreckt geschlossen, der Dienst-Chat meldet die Einlieferung.
+- Oben im Bild läuft die **Haftanzeige** mit Restzeit.
+
+**In Haft**
+- 1 HE = `unitSeconds` Sekunden (Standard 60). Die Zeit läuft nur, solange die Person in der Stadt ist (`offlineCounts = false`). Beim Einloggen geht es automatisch zurück in die Zelle.
+- **Arbeit im Hof:** gelbe Markierungen (Hof fegen, Unkraut jäten, Müll einsammeln, Wände schrubben) – jede Aufgabe verkürzt die Haft um 45 Sekunden.
+- **Flucht und Ausbruch:** siehe „Ausbruch und Gefängnis-Zone“ weiter unten (ab 4.6.0).
+- Wer im Gefängnis stirbt und im Krankenhaus aufwacht, wird ohne Strafe zurückgebracht.
+
+**Entlassung:** automatisch, wenn die Zeit abgelaufen ist – Teleport vor das Tor, eigene Kleidung, Effekten zurück, **Entlassungsschein** als Dokument. Vorzeitig: MDT (ab Rang `jailRelease`) oder `/unjail`. Ist die Person offline, passiert alles beim nächsten Einloggen.
+
+**MDT-Programm Justizvollzug:** alle Insassen mit Restzeit (live), Status (in der Stadt / Zeit ruht / wartet auf Einlieferung), Grund, Akte, Arbeit, Fluchtversuche; Haftzeit ändern (ab `jailEdit`), entlassen; **Haftbuch** mit allen abgeschlossenen Haftstrafen.
+
+**Ausbruch und Gefängnis-Zone (ab 4.6.0)**
+- **Zone abstecken:** `/jailzone` (Recht `jailZone` oder Server-Admin) → am Zaun entlanggehen, **[E]** Ecke setzen, **[Backspace]** letzte löschen, **[Enter]** speichern, **[X]** abbrechen. Die Zone wird als gelbe Linie gezeigt, die alte grau. `/jailzone reset` löscht sie, dann gilt wieder der Kreis aus `prison.center`/`prison.radius`.
+- **Ausbruch (bewusst schwer):** Zuerst braucht der Häftling Werkzeug (Item `feile`). Er findet es nur mit Glück: 3 % pro erledigter Arbeit, 5 % beim Durchsuchen unauffälliger Stellen (Mülltonne, Werkzeugkiste, Matratze – ohne Markierung, jede Stelle nur alle 15 Min.). Mit Werkzeug gibt es an versteckten **Schwachstellen** (Zaun am Sportplatz, Lüftungsschacht, Abwasserkanal) ein **[E]**. Dann: 5 Geschicklichkeitstests (1× mittel, 4× schwer) und 30–45 Sekunden Fortschritt ohne Bewegung.
+- **Bedingungen:** mindestens 2 Polizisten im Dienst, mindestens 5 Minuten seit Einlieferung/Einloggen, 15 Minuten Pause zwischen zwei Versuchen. Mit 25 % Wahrscheinlichkeit hören die Wachen schon beim Versuch etwas (Meldung ohne Namen an die Polizei).
+- **Fehlschlag:** +5 HE, das Werkzeug bricht mit 50 %, mit 60 % wird der Versuch mit Namen an die Polizei gemeldet.
+- **Gelungen:** Der Häftling landet direkt hinter der Mauer (12 m hinter der Zonengrenze, oder fester Ausgang mit `exit`) – damit ist er draußen und die Flucht läuft.
+- **Jedes Verlassen der Zone ist eine Flucht** – es gibt keinen Zurück-Teleport mehr (nur wer in Haft stirbt und im Krankenhaus aufwacht, wird zurückgebracht). Wer es über den Zaun schafft, ist also auch ohne Werkzeug draußen; der Ausbruch ist der Weg durch die Mauer.
+- **GPS-Fußfessel:** Nach der Flucht sendet die Fußfessel **60 Sekunden** lang die Position des Geflohenen live an alle Beamten im Dienst (Blip, alle 3 Sekunden aktualisiert). Danach bleibt die letzte Position 3 Minuten grau auf der Karte. Einstellbar unter `escape.gps`.
+- **Bei der Flucht außerdem:** Einsatz **Prio 1 „Gefängnisausbruch“** mit Straßenname als Fluchtort, **Meldung + Ton + blinkender Blip** (3 Minuten) für alle Beamten im Dienst, automatischer **Haftbefehl** mit der Resthaft, und am **Wachen-TV** ein roter Vollbild-Alarm (Foto, Name, „flüchtig seit“, zuletzt gesehen, Resthaft) für 15 Minuten oder bis die Person wieder eingeliefert ist. Im Haftbuch steht „GEFLOHEN“, nach der Festnahme „geflohen – wieder gefasst“.
+- Wer das alte Verhalten will (ohne Ausbruch zurück in den Hof + 10 HE): `escape.mode = 'teleport'`.
+- Einstellungen in `Config.Jail.escape` und `Config.Jail.breakout`. Schwachstellen und Suchstellen sind fürs normale Bolingbroke gesetzt (`BITTE PRÜFEN`).
+
+**Item für den Ausbruch** in `ox_inventory/data/items.lua`:
+```lua
+['feile'] = { label = 'Feile', weight = 150, stack = true, close = true, description = 'Klein, aber scharf. Besser nicht erwischen lassen.' },
+```
+Ohne das Item zählt das Script das Werkzeug intern mit. Beim Entlassen wird es abgenommen.
+
+**Koordinaten bitte prüfen** (`BITTE PRÜFEN` in der config.lua): Hof-Plätze, Entlassungsort, Ped-Standorte und Arbeitsstellen sind für das normale Bolingbroke gesetzt. Mit einem Gefängnis-MLO müsst ihr sie anpassen.
+
+**Für andere Scripte (z. B. ds_doj – Urteil mit Haft):**
+```lua
+exports.ds_polizei:JailPlayer(source_oder_identifier, he, 'Grund', 'Superior Court')  -- offline: beim nächsten Einloggen
+exports.ds_polizei:UnjailPlayer(source_oder_identifier, 'Wer')
+exports.ds_polizei:IsJailed(source)      -- true/false (auch clientseitig: exports.ds_polizei:IsJailed())
+exports.ds_polizei:GetJailTime(source)   -- Restzeit in Sekunden
+```
+Das Gewahrsamsbuch (kurzer Gewahrsam in den Zellen der Wache) bleibt wie bisher ein reines Zellenbuch.
+
+## Wachen-TV (ab 4.5.0)
+
+Ein Fernseher in der Wache zeigt das **Lagebild** im Wechsel:
+- **Lagebild Leitstelle:** offene Einsätze nach Priorität (Prio 1 blinkt rot), Einheiten im Dienst mit FMS-Status, Zähler (offen, Prio 1, im Dienst, einsatzbereit)
+- **Fahndung:** aktive Haftbefehle (mit Foto aus der Personenakte) und Fahrzeug-/Personenfahndungen
+- **Dienstanweisungen** vom Schwarzen Brett
+- **Justizvollzug:** Insassen mit laufender Restzeit
+- **Wetter vom Server:** Temperatur, Wind, Aussichten und ein Hinweis für die Streife (auch oben neben der Uhr und im Laufband). Funktioniert mit jedem Weather-Sync-Script; die Temperatur wird aus Wetter und Tageszeit geschätzt (`Config.TV.weather.unit = 'F'` für Fahrenheit).
+- Ein Beamter mit **Status 0 (Notruf)** erscheint als rot blinkendes Band über allem.
+- **Katastrophen-Alarm (ds_naturgewalten):** Wird eine Katastrophe ausgelöst, zeigt der Wachen-TV sofort einen Alarm-Bildschirm über dem Lagebild – Art, Stufe, Ort, Countdown bis zum Eintreffen bzw. Restdauer, Warntext, Verhaltenshinweise und `Config.TV.alarmNote` („Alle Einheiten: Einsatzbereitschaft herstellen …“). Reine Hinweise (Manöver, Sonnenfinsternis) nur als blaues Band, stille Lagen gar nicht. Temperatur und Wind kommen dann ebenfalls aus ds_naturgewalten. Abschalten: `Config.TV.disasters = false`.
+
+**Aufstellen:** `/pdtv` (ab Rang `Config.Permissions.manageTV` oder Server-Admins) → Modell wählen → **Pfeiltasten** drehen/Höhe, **Mausrad** Abstand, **Shift** schneller, **Enter** aufstellen. Entfernen: `/pdtv entfernen`. Feste Fernseher oder einen Fernseher, der schon im MLO hängt: `Config.TV.screens` (`existing = true`).
+Das Bild wird nur gezeichnet, wenn jemand in der Nähe ist (`Config.TV.distance`), die Daten bekommt nur, wer vor einem Wachen-TV steht. **Nicht im Besucherbereich aufstellen** – dort sieht jeder das Lagebild. Seiten abschalten: `Config.TV.pages`.
+
+
+**Lesbarkeit (ab 4.6.2):** Großschrift für den Seiteninhalt (`Config.TV.textScale`, Standard 1.35 – volle Seiten werden automatisch bis Normalgröße zurückgenommen). Und die **Nahansicht**: bis 4 m vor dem Fernseher **[E] Bildschirm ansehen** → Vollbild in deiner Bildschirmauflösung, gestochen scharf. **[←]/[→]** blättern, **[E]/[Backspace]/[ESC]** schließen (`Config.TV.closeView`).
+
 ## Für andere Scripte
 
 ```lua
@@ -297,18 +394,17 @@ Texte und Farben stehen in `Config.FMS`.
 
 - Der Abgleich funktioniert nur für Hülsen, die nach dem Update auf diese Version gesichert wurden (ältere Asservate haben noch keinen Waffen-Fingerabdruck).
 - Bodycam-Aufnahmen landen im Ordner `bodycam/` der Resource und werden nach `Config.Bodycam.keepDays` Tagen gelöscht.
-- Das Gewahrsamsbuch dokumentiert nur – für das Einsperren bleibt bis zum eigenen Jail-System (siehe unten) euer Jail-Script zuständig.
+- Das Gewahrsamsbuch dokumentiert nur den Gewahrsam in der Wache. Für Haftstrafen gibt es ab 4.5.0 den eingebauten Justizvollzug.
 
 ## Geplant
 
 | Version | Funktion |
 |---|---|
-| **4.9.0** | Eigenes **Jail-System**: Tatverdächtige über das MDT oder an einem Ped in der Wache in die Zellen bringen. |
 | **5.1** (voraussichtlich) | **Notruf über das Handy** statt `/110` – auf jeden Fall mit SkyPhone, direkt an das LSPD und an eine deutsche Polizeibehörde. |
 | **5.1** (voraussichtlich) | **Pulsgerät**: Item, das der Beamte mitnimmt und benutzt – die Leitstelle sieht, ob es ihm gut geht. |
 | später | Weitere Sprachen: **Englisch** und **Polnisch**. |
 
-Planungsstand 28.11.2026, Änderungen vorbehalten.
+Das Jail-System ist früher als geplant mit 4.5.0 gekommen. Planungsstand 07.12.2026, Änderungen vorbehalten.
 
 ## Lizenz
 

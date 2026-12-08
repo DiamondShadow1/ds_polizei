@@ -36,6 +36,18 @@ const DOC = {
             body = `<p>Gegen die oben genannte Person wird hiermit Haftbefehl erlassen.</p>
                 <h4>Tatvorwurf und Begründung</h4><p class="doc-text">${esc(d.text || '')}</p>
                 <p class="doc-note">${d.aktiv ? 'Der Haftbefehl ist vollstreckbar. Alle Polizeibeamten sind angewiesen, die Person festzunehmen.' : 'Dieser Haftbefehl wurde bereits vollstreckt oder aufgehoben.'}</p>`;
+        } else if ((d.typ === 'Haftbescheid' || d.typ === 'Entlassungsschein') && d.haft) {
+            const x = d.haft, he = n => `${n} HE (${fmtMinutes(Math.round(n * (x.unit || 60) / 60))})`;
+            body = d.typ === 'Haftbescheid'
+                ? `<p>Die oben genannte Person wurde zum Vollzug einer Freiheitsstrafe in die ${esc(x.anstalt || '')} eingeliefert.</p>
+                    <table class="doc-tbl"><tr><th>Angabe</th><th></th></tr><tr><td>Haftzeit</td><td>${he(x.einheiten || 0)}</td></tr><tr><td>Grund / Tatvorwürfe</td><td>${esc(x.grund || '–')}</td></tr>
+                    <tr><td>Eingezogene Effekten</td><td>${x.effekten || 0} Position(en)</td></tr></table>
+                    <p class="doc-note">Die Haftzeit läuft, solange Sie sich in der Stadt aufhalten. Arbeit in der Anstalt verkürzt die Haft. Fluchtversuche verlängern sie. Ihre Effekten erhalten Sie bei der Entlassung zurück.</p>`
+                : `<p>Die oben genannte Person wurde heute aus der ${esc(x.anstalt || '')} entlassen.</p>
+                    <table class="doc-tbl"><tr><th>Angabe</th><th></th></tr><tr><td>Verhängte Haft</td><td>${he(x.einheiten || 0)}</td></tr><tr><td>Grund</td><td>${esc(x.grund || '–')}</td></tr>
+                    <tr><td>Eingeliefert</td><td>${fmtDate(x.seit)}</td></tr><tr><td>Entlassen</td><td>${fmtDate(x.bis)}</td></tr>${x.arbeit ? `<tr><td>Verkürzt durch Arbeit</td><td>${fmtDuration(x.arbeit)}</td></tr>` : ''}
+                    <tr><td>Vermerk</td><td>${esc(x.vermerk || '')}</td></tr></table>
+                    <p class="doc-note">Die Effekten wurden vollständig ausgehändigt.</p>`;
         } else {
             body = `<h4>Sachverhalt</h4><p class="doc-text">${esc(d.text || '')}</p>`;
         }

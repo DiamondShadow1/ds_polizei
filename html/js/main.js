@@ -138,6 +138,7 @@ window.addEventListener('message', ({ data: msg }) => {
         case 'lidar': Lidar.update(d); break;
         case 'radarFlash': Lidar.flash(); break;
         case 'radarCapture': Bus.emit('radar', d); break;
+        case 'jail': JailHud.update(d); break;
     }
 });
 

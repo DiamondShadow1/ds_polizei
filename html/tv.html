@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Wachen-TV</title>
+<style>
+@font-face { font-family: 'Barlow'; font-weight: 500; src: url('vendor/fonts/barlow-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Barlow'; font-weight: 600; src: url('vendor/fonts/barlow-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Barlow'; font-weight: 700; src: url('vendor/fonts/barlow-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Cond'; font-weight: 600; src: url('vendor/fonts/barlow-condensed-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Cond'; font-weight: 700; src: url('vendor/fonts/barlow-condensed-latin-700-normal.woff2') format('woff2'); }
+:root { --bg: #07101c; --panel: rgba(18, 32, 54, .72); --line: rgba(120, 160, 220, .16); --blue: #2f7bff; --blue2: #7fb0ff; --text: #eef3fa; --muted: #8b9bb3; --red: #ff3b4e; --amber: #ffb02e; --green: #30d158; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1280px; height: 720px; overflow: hidden; background: var(--bg); color: var(--text); font-family: 'Barlow', sans-serif; }
+body { position: relative; background:
+    radial-gradient(ellipse 900px 520px at 100% -10%, rgba(47,123,255,.22), transparent 60%),
+    radial-gradient(ellipse 700px 500px at -10% 110%, rgba(255,59,78,.10), transparent 60%),
+    linear-gradient(165deg, #0c1a2e 0%, #08111f 60%, #050b15 100%); }
+body::before { content: ''; position: absolute; inset: 0; opacity: .5; pointer-events: none;
+    background-image: linear-gradient(rgba(127,176,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(127,176,255,.04) 1px, transparent 1px); background-size: 40px 40px; }
+.strip { position: absolute; left: 0; right: 0; top: 0; height: 6px; background: linear-gradient(90deg, #1d4fb8 0 33%, #eef3fa 33% 66%, #c8102e 66% 100%); opacity: .9; }
+
+header { position: absolute; left: 36px; right: 36px; top: 26px; height: 86px; display: flex; align-items: center; gap: 18px; }
+.logo { width: 76px; height: 76px; flex: none; display: grid; place-items: center; color: #d9e6ff; }
+.logo img, .logo svg { width: 76px; height: 76px; object-fit: contain; filter: drop-shadow(0 6px 16px rgba(0,0,0,.5)); }
+.ttl { flex: 1; min-width: 0; }
+.ttl small { display: block; font-family: 'Cond'; font-weight: 600; font-size: 16px; letter-spacing: 4px; color: var(--blue2); text-transform: uppercase; }
+.ttl b { display: block; font-family: 'Cond'; font-weight: 700; font-size: 38px; line-height: 1.05; letter-spacing: .5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wx { flex: none; display: flex; align-items: center; gap: 12px; padding-right: 22px; margin-right: 22px; border-right: 1px solid var(--line); }
+.wx .wxi { width: 56px; height: 56px; }
+.wx b { display: block; font-family: 'Cond'; font-weight: 700; font-size: 36px; line-height: .95; }
+.wx span { display: block; font-family: 'Cond'; font-weight: 600; font-size: 15px; letter-spacing: 1.4px; color: var(--blue2); text-transform: uppercase; white-space: nowrap; margin-top: 2px; }
+.wx.hide { display: none; }
+.clock { flex: none; text-align: right; }
+.clock b { display: block; font-family: 'Cond'; font-weight: 700; font-size: 60px; line-height: .9; font-variant-numeric: tabular-nums; }
+.clock span { display: block; font-family: 'Cond'; font-weight: 600; font-size: 17px; letter-spacing: 2px; color: var(--blue2); text-transform: uppercase; margin-top: 4px; white-space: nowrap; }
+
+.alarm { position: absolute; left: 36px; right: 36px; top: 120px; height: 44px; display: none; align-items: center; gap: 14px; padding: 0 18px; border-radius: 8px; background: var(--red); color: #fff;
+    font-family: 'Cond'; font-weight: 700; font-size: 22px; letter-spacing: 1.5px; text-transform: uppercase; animation: alarm 1s steps(2) infinite; z-index: 5; }
+.alarm.on { display: flex; }
+@keyframes alarm { 50% { background: #8a0d1a; } }
+
+.bar { position: absolute; left: 36px; right: 36px; top: 126px; display: flex; align-items: center; gap: 16px; }
+.bar h2 { font-family: 'Cond'; font-weight: 700; font-size: 28px; letter-spacing: 3px; text-transform: uppercase; white-space: nowrap; }
+.bar h2 em { font-style: normal; color: var(--blue2); }
+.bar .rule { flex: 1; height: 2px; background: linear-gradient(90deg, var(--blue), rgba(47,123,255,0)); }
+.dots { display: flex; gap: 8px; }
+.dots i { width: 10px; height: 10px; border-radius: 50%; background: rgba(127,176,255,.25); }
+.dots i.on { background: var(--blue2); box-shadow: 0 0 10px rgba(127,176,255,.8); }
+.alarm.on ~ .bar { top: 172px; }
+.alarm.on ~ main { top: 218px; }
+
+main { position: absolute; left: 36px; right: 36px; top: 172px; bottom: 76px; }
+.page { position: absolute; inset: 0; opacity: 0; transform: translateY(12px); transition: opacity .6s, transform .6s; }
+.page.on { opacity: 1; transform: none; }
+
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 14px; }
+.tile { padding: 12px 18px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); }
+.tile b { display: block; font-family: 'Cond'; font-weight: 700; font-size: 44px; line-height: 1; }
+.tile span { font-family: 'Cond'; font-weight: 600; font-size: 15px; letter-spacing: 1.6px; color: var(--muted); text-transform: uppercase; }
+.tile.red b { color: #ff7b88; } .tile.green b { color: #6be38f; }
+.cols { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; height: calc(100% - 104px); }
+.box { padding: 12px 16px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); overflow: hidden; }
+.box h3 { font-family: 'Cond'; font-weight: 700; font-size: 17px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; }
+.call { display: grid; grid-template-columns: 54px 1fr auto; align-items: center; gap: 12px; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,.05); }
+.prio { height: 34px; border-radius: 7px; display: grid; place-items: center; font-family: 'Cond'; font-weight: 700; font-size: 18px; }
+.prio.p1 { background: var(--red); color: #fff; animation: alarm 1.6s steps(2) infinite; } .prio.p2 { background: var(--amber); color: #2b1800; } .prio.p3 { background: #3a5f9a; color: #fff; }
+.call b { display: block; font-size: 19px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.call span { display: block; font-size: 14px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.call em { font-style: normal; font-family: 'Cond'; font-weight: 600; font-size: 15px; color: var(--muted); text-align: right; }
+.unit { display: grid; grid-template-columns: 74px 1fr auto; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,.05); }
+.unit .cs { font-family: 'Cond'; font-weight: 700; font-size: 20px; color: var(--blue2); }
+.unit b { font-size: 17px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fms { display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 10px; border-radius: 6px; font-family: 'Cond'; font-weight: 700; font-size: 15px; color: #08111f; }
+.fms i { font-style: normal; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 4px; background: rgba(0,0,0,.25); color: #fff; font-size: 13px; }
+.none { color: var(--muted); font-size: 18px; padding: 18px 0; text-align: center; }
+
+.wanted { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.wp { display: grid; grid-template-columns: 92px 1fr; gap: 14px; padding: 12px; border-radius: 10px; background: var(--panel); border: 1px solid rgba(255,59,78,.35); }
+.wp .ph { width: 92px; height: 110px; border-radius: 6px; background: #1a2840; overflow: hidden; display: grid; place-items: center; font-family: 'Cond'; font-weight: 700; font-size: 34px; color: #4d6a96; }
+.wp .ph img { width: 100%; height: 100%; object-fit: cover; }
+.wp small { display: inline-block; font-family: 'Cond'; font-weight: 700; font-size: 13px; letter-spacing: 2px; color: #fff; background: var(--red); padding: 2px 7px; border-radius: 4px; }
+.wp b { display: block; font-size: 21px; margin: 6px 0 3px; }
+.wp p { font-size: 14px; color: #c3cfe0; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.wp em { display: block; font-style: normal; font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+.bolos { margin-top: 14px; }
+.bolo { display: grid; grid-template-columns: 150px 1fr auto; gap: 14px; align-items: center; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,.05); font-size: 17px; }
+.plate { justify-self: start; padding: 3px 10px; border-radius: 5px; background: #f2f2ea; color: #182032; font-family: 'Cond'; font-weight: 700; letter-spacing: 1.5px; border: 2px solid #23304a; font-size: 18px; }
+.ptag { justify-self: start; padding: 3px 10px; border-radius: 5px; background: rgba(255,176,46,.18); color: var(--amber); font-family: 'Cond'; font-weight: 700; font-size: 16px; }
+
+.notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; height: 100%; }
+.notes.n1 { grid-template-columns: 1fr; } .notes.n2 { grid-template-columns: 1fr 1fr; }
+.note { padding: 22px 24px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); border-top: 4px solid var(--blue); overflow: hidden; }
+.note.imp { border-top-color: var(--red); background: linear-gradient(170deg, rgba(255,59,78,.12), rgba(255,59,78,0) 60%), var(--panel); }
+.note small { font-family: 'Cond'; font-weight: 600; font-size: 14px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; }
+.note h3 { font-family: 'Cond'; font-weight: 700; font-size: 28px; margin: 6px 0 10px; line-height: 1.15; }
+.note p { font-size: 18px; line-height: 1.5; color: #d6e0ee; white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 9; -webkit-box-orient: vertical; overflow: hidden; }
+
+.inm { display: grid; grid-template-columns: 1fr 170px 160px 140px; gap: 14px; align-items: center; padding: 10px 18px; border-bottom: 1px solid rgba(255,255,255,.05); font-size: 19px; }
+.inm.h { font-family: 'Cond'; font-weight: 600; font-size: 15px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; }
+.inm .t { font-family: 'Cond'; font-weight: 700; font-size: 26px; font-variant-numeric: tabular-nums; }
+.inm .off { color: var(--muted); font-size: 15px; }
+
+.wxpage { position: absolute; inset: 0; display: grid; grid-template-columns: 1.1fr 1fr; gap: 30px; align-items: center; }
+.wxbig { display: flex; align-items: center; gap: 26px; padding: 32px 38px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); }
+.wxbig .wxi { width: 160px; height: 160px; }
+.wxbig b { display: block; font-family: 'Cond'; font-weight: 700; font-size: 104px; line-height: .9; }
+.wxbig span { display: block; font-family: 'Cond'; font-weight: 600; font-size: 32px; color: var(--blue2); margin-top: 6px; }
+.wxinfo { display: flex; flex-direction: column; gap: 12px; }
+.wxinfo div { display: flex; align-items: center; gap: 16px; padding: 14px 20px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); }
+.wxinfo small { font-family: 'Cond'; font-weight: 600; font-size: 15px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; width: 150px; }
+.wxinfo b { font-family: 'Cond'; font-weight: 700; font-size: 28px; }
+.wxinfo .wxi { width: 40px; height: 40px; }
+
+footer { position: absolute; left: 0; right: 0; bottom: 0; height: 52px; display: flex; background: rgba(3,8,16,.85); border-top: 1px solid var(--line); }
+footer .lbl { flex: none; display: flex; align-items: center; padding: 0 22px 0 26px; background: var(--blue); color: #fff; font-family: 'Cond'; font-weight: 700; font-size: 19px; letter-spacing: 3px; text-transform: uppercase; clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%); }
+footer .lbl.red { background: var(--red); }
+footer .tk { position: relative; flex: 1; overflow: hidden; }
+footer .tk div { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; white-space: nowrap; font-size: 20px; }
+footer .tk span { padding: 0 26px; }
+footer .tk span::after { content: '•'; color: var(--blue2); margin-left: 52px; }
+.prog { position: absolute; left: 0; right: 0; bottom: 52px; height: 3px; background: rgba(127,176,255,.1); }
+.prog i { display: block; height: 100%; width: 0; background: var(--blue); }
+.wait { position: absolute; inset: 0; display: grid; place-items: center; font-family: 'Cond'; font-size: 24px; letter-spacing: 4px; color: var(--muted); text-transform: uppercase; }
+/* Katastrophen-Alarm */
+.hidden { display: none !important; }
+#ngAlarm { position: absolute; inset: 0; z-index: 50; --c: #ff2b3d; display: flex; flex-direction: column; color: #fff;
+    background: linear-gradient(180deg, #14070a, #07080c); }
+#ngAlarm::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 820px 480px at 50% 45%, var(--c), transparent 72%); opacity: .2; pointer-events: none; }
+#ngAlarm::after { content: ''; position: absolute; inset: 0; border: 10px solid var(--c); pointer-events: none; animation: ngaPulse 1.2s ease-in-out infinite; }
+@keyframes ngaPulse { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+.nga-band { height: 64px; display: flex; align-items: center; background: var(--c); color: #111; overflow: hidden; flex: none; }
+.nga-band b { flex: none; padding: 0 28px; font-family: 'Cond', sans-serif; font-weight: 700; font-size: 30px; letter-spacing: 3px; text-transform: uppercase; }
+.nga-stripes { flex: 1; height: 100%; background: repeating-linear-gradient(-45deg, #111 0 18px, transparent 18px 36px); background-size: 51px 100%; animation: ngaMove 1s linear infinite; opacity: .85; }
+.nga-stripes.r { animation-direction: reverse; }
+@keyframes ngaMove { to { background-position: 51px 0; } }
+.nga-band, .nga-body, .nga-foot { position: relative; z-index: 1; }
+.nga-body { flex: 1; display: flex; align-items: center; gap: 46px; padding: 20px 64px; min-height: 0; }
+.nga-ic { flex: none; width: 250px; height: 250px; border-radius: 50%; display: grid; place-items: center; color: var(--c); border: 6px solid var(--c);
+    position: relative; background: rgba(0,0,0,.35); }
+.nga-ic::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 6px solid var(--c); animation: ngaRing 1.6s ease-out infinite; }
+.nga-ic svg { width: 150px; height: 150px; }
+@keyframes ngaRing { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(1.35); opacity: 0; } }
+.nga-txt { flex: 1; min-width: 0; }
+.nga-txt small { display: block; font-family: 'Cond', sans-serif; font-weight: 600; font-size: 22px; letter-spacing: 3px; text-transform: uppercase; color: var(--c); }
+.nga-txt h1 { font-family: 'Cond', sans-serif; font-weight: 700; font-size: 72px; line-height: 1; margin: 8px 0 14px; text-transform: uppercase; letter-spacing: 1px; }
+.nga-time { display: flex; align-items: baseline; gap: 16px; margin-bottom: 14px; }
+.nga-time span { font-family: 'Cond', sans-serif; font-weight: 600; font-size: 24px; letter-spacing: 2px; text-transform: uppercase; color: #ffd2d6; }
+.nga-time b { font-family: 'Cond', sans-serif; font-weight: 700; font-size: 64px; font-variant-numeric: tabular-nums; color: var(--c); }
+.nga-txt p { font-size: 21px; line-height: 1.45; color: #f1e6e7; max-width: 820px; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.nga-tips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.nga-tips span { padding: 7px 14px; border-radius: 6px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); font-size: 18px; font-weight: 600; }
+.nga-foot { flex: none; display: flex; align-items: center; gap: 24px; padding: 16px 64px 30px; font-size: 20px; }
+.nga-foot b { padding: 10px 18px; border-radius: 8px; background: rgba(255,255,255,.08); border-left: 5px solid var(--c); font-weight: 600; }
+.nga-foot span { color: #d8c8ca; }
+#ngBanner { position: absolute; left: 0; right: 0; bottom: 52px; height: 40px; z-index: 40; display: flex; align-items: center; gap: 12px; padding: 0 22px; background: #1d4fb8; color: #fff; font-size: 18px; }
+#ngBanner svg { width: 24px; height: 24px; }
+#ngBanner b { font-family: 'Cond', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: 1px; text-transform: uppercase; }
+
+#escAlarm { position: absolute; inset: 0; z-index: 55; --c: #ff2b3d; display: flex; flex-direction: column; color: #fff; background: linear-gradient(180deg, #14070a, #07080c); }
+#escAlarm::after { content: ''; position: absolute; inset: 0; border: 10px solid var(--c); pointer-events: none; animation: ngaPulse 1s ease-in-out infinite; }
+.esc-ph { flex: none; width: 250px; height: 300px; border-radius: 12px; overflow: hidden; border: 5px solid var(--c); background: #1a2840; display: grid; place-items: center; font-family: 'Cond'; font-weight: 700; font-size: 90px; color: #4d6a96; position: relative; }
+.esc-ph img { width: 100%; height: 100%; object-fit: cover; }
+.esc-grid { display: grid; grid-template-columns: max-content 1fr; gap: 8px 22px; margin-top: 14px; font-size: 21px; }
+.esc-grid span { font-family: 'Cond'; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: #ffb7bd; font-size: 18px; align-self: center; }
+</style>
+</head>
+<body>
+<div class="strip"></div>
+<header>
+    <div class="logo" id="logo"></div>
+    <div class="ttl"><small id="hShort">Polizei</small><b id="hOrg">Police Department</b></div>
+    <div class="wx hide" id="wx"></div>
+    <div class="clock"><b id="clk">--:--</b><span id="dat"></span></div>
+</header>
+<div class="alarm" id="alarm"></div>
+<div class="bar"><h2 id="pTitle">Lagebild</h2><div class="rule"></div><div class="dots" id="dots"></div></div>
+<main id="main"><div class="wait">Verbindung zur Leitstelle …</div></main>
+<div class="prog"><i id="prog"></i></div>
+<footer><div class="lbl" id="tkLbl">Info</div><div class="tk"><div id="tkIn"></div></div></footer>
+<div id="ngAlarm" class="hidden"></div>
+<div id="escAlarm" class="hidden"></div>
+<div id="ngBanner" class="hidden"></div>
+<script>
+/* Schärfe/Größe: ?s = Großschrift für den Seiteninhalt (passt eine Seite nicht, wird sie bis Normalgröße verkleinert),
+   ?z = Renderauflösung (z. B. 1.5 = 1920×1080 für die Nahansicht) */
+(function () {
+    const q = new URLSearchParams(location.search);
+    window.TVSCALE = Math.min(1.6, Math.max(1, +q.get('s') || 1));
+    window.TVHOLD = Math.max(1, +q.get('hold') || 1);   // Nahansicht: Seiten wechseln langsamer
+    const z = Math.min(3, Math.max(0.5, +q.get('z') || 1));
+    if (z !== 1) document.documentElement.style.zoom = z;
+})();
+</script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const WT = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+const STAR = '<svg viewBox="0 0 100 100"><path d="M50 4 61 32 92 33 68 52 77 82 50 65 23 82 32 52 8 33 39 32Z" fill="currentColor" opacity=".9"/><circle cx="50" cy="47" r="14" fill="none" stroke="#0c2342" stroke-width="3.5"/><circle cx="50" cy="47" r="6" fill="#0c2342"/></svg>';
+const dur = s => { s = Math.max(0, Math.floor(s)); return `${pad(Math.floor(s / 3600))}:${pad(Math.floor(s % 3600 / 60))}:${pad(s % 60)}`; };
+const age = s => s < 60 ? 'gerade' : s < 3600 ? `${Math.floor(s / 60)} min` : `${Math.floor(s / 3600)} h`;
+const ini = n => String(n || '?').split(/\s+/).map(x => x[0]).slice(0, 2).join('').toUpperCase();
+const WXI = (k, cls = '') => {
+    const S = (b) => `<svg class="wxi ${cls}" viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round">${b}</svg>`;
+    const sun = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#ffcf5a" stroke="#ffcf5a"/>${[0, 45, 90, 135, 180, 225, 270, 315].map(a => { const t = a * Math.PI / 180; return `<line x1="${cx + Math.cos(t) * (r + 4)}" y1="${cy + Math.sin(t) * (r + 4)}" x2="${cx + Math.cos(t) * (r + 9)}" y2="${cy + Math.sin(t) * (r + 9)}" stroke="#ffcf5a" stroke-width="3.2"/>`; }).join('')}`;
+    const cloud = (f = '#dfe6f0') => `<path d="M18 46h28a10 10 0 0 0 0-20 14 14 0 0 0-27-3A11.5 11.5 0 0 0 18 46z" fill="${f}" stroke="${f}" stroke-width="1"/>`;
+    const drops = c => [20, 30, 40].map(x => `<line x1="${x}" y1="51" x2="${x - 3}" y2="59" stroke="${c}" stroke-width="3.2"/>`).join('');
+    switch (k) {
+        case 'sun': return S(sun(32, 32, 11));
+        case 'moon': return S('<path d="M42 44A18 18 0 0 1 28 14a18 18 0 1 0 22 24 18 18 0 0 1-8 6z" fill="#e8e3c6" stroke="#e8e3c6"/>');
+        case 'cloud-sun': return S(sun(22, 22, 8) + cloud());
+        case 'cloud-sun-rain': return S(sun(22, 20, 7) + cloud() + drops('#7fb8ff'));
+        case 'cloud': return S(cloud('#c9d2de'));
+        case 'rain': return S(cloud('#aeb9c8') + drops('#7fb8ff'));
+        case 'bolt': return S(cloud('#8f9bab') + '<path d="M33 44l-6 10h7l-4 9 11-13h-7l4-6z" fill="#ffd34d" stroke="#ffd34d" stroke-width="1"/>');
+        case 'snow': return S(cloud('#e9eef5') + [20, 31, 42].map(x => `<circle cx="${x}" cy="55" r="2.6" fill="#fff"/>`).join(''));
+        case 'fog': return S(cloud('#b9c3d0') + [50, 56, 62].map((y, i) => `<line x1="${12 + i * 4}" y1="${y - 2}" x2="${52 - i * 4}" y2="${y - 2}" stroke="#b9c3d0" stroke-width="3"/>`).join(''));
+        default: return S(sun(32, 32, 11));
+    }
+};
+
+let D = null, W = null, pages = [], idx = 0, pageT = 0, pageDur = 12000, recv = 0;
+
+function tick() {
+    const d = new Date();
+    $('#clk').textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    $('#dat').textContent = `${WT[d.getDay()]}, ${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`;
+    document.querySelectorAll('[data-rest]').forEach(el => { el.textContent = dur(Number(el.dataset.rest) - (el.dataset.on === '1' ? (Date.now() - recv) / 1000 : 0)); });
+    if (pages.length) {
+        const p = Math.min(1, (Date.now() - pageT) / pageDur);
+        $('#prog').style.width = (p * 100) + '%';
+        if (p >= 1) show(idx + 1);
+    }
+}
+
+const fms = u => `<span class="fms" style="background:${esc(u.color || '#8e8e93')}"><i>${u.status}</i>${esc(u.short || '')}</span>`;
+
+function lagePage() {
+    const c = D.calls || [], u = D.units || [];
+    const p1 = c.filter(x => x.priority === 1).length, free = u.filter(x => x.status === 1 || x.status === 2).length;
+    return `<div class="tiles"><div class="tile ${c.length ? 'red' : ''}"><b>${c.length}</b><span>Offene Einsätze</span></div><div class="tile ${p1 ? 'red' : ''}"><b>${p1}</b><span>Prio 1</span></div>
+        <div class="tile"><b>${u.length}</b><span>Einheiten im Dienst</span></div><div class="tile green"><b>${free}</b><span>Einsatzbereit</span></div></div>
+        <div class="cols"><div class="box"><h3>Einsätze</h3>${c.length ? c.slice(0, 6).map(x => `<div class="call"><div class="prio p${x.priority}">P${x.priority}</div>
+            <div style="min-width:0"><b>#${x.id} · ${esc(x.title)}</b><span>${esc(x.street || '')}</span></div><em>${x.units ? x.units + ' Einh.' : 'offen'}<br>${age(x.age)}</em></div>`).join('') + (c.length > 6 ? `<div class="none">+ ${c.length - 6} weitere</div>` : '')
+            : '<div class="none">Keine offenen Einsätze.</div>'}</div>
+        <div class="box"><h3>Einheiten</h3>${u.length ? u.slice(0, 9).map(x => `<div class="unit"><span class="cs">${esc(x.callsign || '–')}</span><b>${esc(x.name || '')}</b>${fms(x)}</div>`).join('') + (u.length > 9 ? `<div class="none">+ ${u.length - 9} weitere</div>` : '')
+            : '<div class="none">Niemand im Dienst.</div>'}</div></div>`;
+}
+
+function wxPage() {
+    if (!W) return '';
+    const u = `°${W.unit === 'F' ? 'F' : 'C'}`;
+    const hint = W.icon === 'rain' || W.icon === 'bolt' ? 'Nasse Fahrbahn – Bremswege länger' : W.icon === 'snow' ? 'Glätte – Streifen vorsichtig fahren' : W.icon === 'fog' ? 'Sichtweite eingeschränkt' : 'Gute Sicht, trockene Straßen';
+    return `<div class="wxpage"><div class="wxbig">${WXI(W.icon)}<div><b>${W.temp}${u}</b><span>${esc(W.label)}</span></div></div>
+        <div class="wxinfo"><div><small>Wind</small><b>${W.wind} km/h</b></div><div><small>Aussichten</small>${W.next ? WXI(W.next.icon) + `<b>${esc(W.next.label)}</b>` : '<b>beständig</b>'}</div>
+        <div><small>Streife</small><b style="font-size:22px;font-family:Barlow;font-weight:600">${hint}</b></div></div></div>`;
+}
+
+function build() {
+    const P = D.pages || {};
+    pages = [];
+    if (P.lage !== false) pages.push({ title: 'Lagebild <em>Leitstelle</em>', lage: true });
+    const w = D.warrants || [], b = D.bolos || [];
+    if (P.fahndung !== false && (w.length || b.length)) {
+        pages.push({ title: 'Fahndung <em>Haftbefehle</em>', html: `${w.length ? `<div class="wanted">${w.slice(0, 6).map(x => `<div class="wp"><div class="ph">${x.foto ? `<img src="${esc(x.foto)}" onerror="this.remove()">` : esc(ini(x.name))}</div>
+            <div style="min-width:0"><small>${esc(x.nr)}</small><b>${esc(x.name)}</b><p>${esc(x.grund || '')}</p><em>seit ${esc(x.seit)}</em></div></div>`).join('')}</div>` : ''}
+            ${b.length ? `<div class="box bolos"><h3>Fahndungen</h3>${b.slice(0, w.length > 3 ? 3 : 6).map(x => `<div class="bolo">${x.typ === 'fahrzeug' ? `<span class="plate">${esc(x.bezug)}</span>` : `<span class="ptag">${esc(x.bezug)}</span>`}<span>${esc(x.text || '')}</span><span style="color:var(--muted);font-size:15px">${esc(x.seit)}</span></div>`).join('')}</div>` : ''}` });
+    }
+    const n = D.board || [];
+    if (P.brett !== false && n.length) {
+        for (let i = 0; i < n.length; i += 3) {
+            const set = n.slice(i, i + 3);
+            pages.push({ title: 'Dienst<em>anweisungen</em>', html: `<div class="notes n${set.length}">${set.map(x => `<div class="note ${x.wichtig ? 'imp' : ''}"><small>${esc(x.datum)} · ${esc(x.autor || '')}</small><h3>${esc(x.titel)}</h3><p>${esc(x.text || '')}</p></div>`).join('')}</div>` });
+        }
+    }
+    const h = D.haft || [];
+    if (P.haft !== false && h.length) {
+        pages.push({ title: `Justizvollzug <em>${esc(D.jailName || '')}</em>`, html: `<div class="box" style="height:100%"><div class="inm h"><span>Insasse</span><span>Haftzeit</span><span>Restzeit</span><span>seit</span></div>
+            ${h.slice(0, 8).map(x => `<div class="inm"><b>${esc(x.name)}</b><span>${x.einheiten} HE</span><span class="t" data-rest="${x.rest}" data-on="${x.online ? 1 : 0}">${dur(x.rest)}</span><span class="off">${esc(x.seit)}${x.online ? '' : ' · ruht'}</span></div>`).join('')}</div>` });
+    }
+    if (P.wetter !== false && W) pages.push({ title: 'Wetter <em>Lage</em>', wx: true });
+    if (!pages.length) pages.push({ title: 'Lagebild', html: '<div class="none" style="padding-top:140px">Keine Daten.</div>' });
+    pages.forEach(p => { if (p.lage) p.html = lagePage(); if (p.wx) p.html = wxPage(); });
+    $('#main').innerHTML = pages.map((p, i) => `<div class="page" data-i="${i}">${p.html}</div>`).join('');
+    fitAll();
+    $('#dots').innerHTML = pages.length > 1 ? pages.map(() => '<i></i>').join('') : '';
+}
+
+/* Großschrift: der Seiteninhalt wird um TVSCALE vergrößert; passt eine Seite dann nicht mehr, wird nur sie schrittweise bis Normalgröße zurückgenommen */
+function overflowing(el) {
+    if (el.scrollHeight > el.clientHeight + 2) return true;
+    for (const c of el.querySelectorAll('*')) {
+        const cs = getComputedStyle(c);
+        if (cs.overflowY !== 'visible' && c.scrollHeight > c.clientHeight + 2) return true;
+        if (cs.overflowX !== 'visible' && c.scrollWidth > c.clientWidth + 2) return true;   // abgeschnittener Text (…)
+    }
+    return false;
+}
+function fitPage(el) {
+    const S = window.TVSCALE || 1;
+    el.style.zoom = S > 1.01 ? S : '';
+    if (S <= 1.01) return;
+    let z = S;
+    while (z > 1.001 && overflowing(el)) { z = Math.max(1, z - 0.05); el.style.zoom = z; }
+}
+function fitAll() { document.querySelectorAll('.page').forEach(fitPage); }
+
+function show(i) {
+    idx = ((i % pages.length) + pages.length) % pages.length;
+    document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', Number(p.dataset.i) === idx));
+    document.querySelectorAll('#dots i').forEach((d, k) => d.classList.toggle('on', k === idx));
+    $('#pTitle').innerHTML = pages[idx].title;
+    pageT = Date.now();
+}
+
+let tkX = 0, tkW = 0;
+function ticker() {
+    const items = [];
+    (D.flucht || []).forEach(f => items.push(`AUSBRUCH · ${f.name} flüchtig${f.ort ? ' – zuletzt ' + f.ort : ''}`));
+    (D.calls || []).filter(c => c.priority === 1).forEach(c => items.push(`PRIO 1 · #${c.id} ${c.title} – ${c.street || ''}`));
+    (D.board || []).filter(b => b.wichtig).forEach(b => items.push(`Dienstanweisung: ${b.titel}`));
+    if (W) items.push(`Wetter: ${W.label}, ${W.temp}°${W.unit === 'F' ? 'F' : 'C'}, Wind ${W.wind} km/h${W.next ? ' – später ' + W.next.label : ''}`);
+    (D.ticker || []).forEach(t => items.push(t));
+    const p1 = (D.calls || []).some(c => c.priority === 1);
+    $('#tkLbl').textContent = p1 ? 'Prio 1' : 'Info';
+    $('#tkLbl').classList.toggle('red', p1);
+    const el = $('#tkIn');
+    el.innerHTML = items.map(t => `<span>${esc(t)}</span>`).join('') + items.map(t => `<span>${esc(t)}</span>`).join('');
+    tkW = el.scrollWidth / 2;
+}
+function tkLoop() { if (tkW > 0) { tkX -= 1.1; if (-tkX >= tkW) tkX = 0; $('#tkIn').style.transform = `translateX(${tkX}px)`; } requestAnimationFrame(tkLoop); }
+
+function setData(d) {
+    const first = !D;
+    D = d; recv = Date.now();
+    if (d.alarmNote) ALARM_NOTE = d.alarmNote;
+    ESC = d.flucht || []; escAt = Date.now(); drawEscape();
+    $('#hShort').textContent = `${d.short || ''} · Lagebild`;
+    $('#hOrg').textContent = d.org || '';
+    $('#logo').innerHTML = d.logo ? `<img src="${esc(d.logo)}" onerror="this.parentNode.innerHTML=STAR">` : STAR;
+    const sos = (d.units || []).filter(u => u.status === 0);
+    $('#alarm').classList.toggle('on', sos.length > 0);
+    $('#alarm').innerHTML = sos.length ? `⚠ Beamter in Not: ${sos.map(u => esc(`${u.callsign || ''} ${u.name || ''}`)).join(', ')} – sofort Kontakt aufnehmen` : '';
+    pageDur = (d.pageSeconds || 12) * 1000 * (window.TVHOLD || 1);
+    const keep = idx;
+    build(); ticker();
+    show(first ? 0 : Math.min(keep, pages.length - 1));
+    if (!first) pageT = pageT; // Seite läuft weiter
+}
+
+function setWeather(w) {
+    const had = !!W;
+    W = w || null;
+    const el = $('#wx');
+    if (!W) { el.classList.add('hide'); return; }
+    el.classList.remove('hide');
+    el.innerHTML = `${WXI(W.icon)}<div><b>${W.temp}°${W.unit === 'F' ? 'F' : 'C'}</b><span>${esc(W.label)}</span></div>`;
+    if (D && !had) { const k = idx; build(); ticker(); show(Math.min(k, pages.length - 1)); }
+    else if (D) { const i = pages.findIndex(p => p.wx); const pe = document.querySelector(`.page[data-i="${i}"]`); if (pe) { pe.innerHTML = wxPage(); fitPage(pe); } }
+}
+
+window.addEventListener('message', e => {
+    let m = e.data;
+    if (typeof m === 'string') { try { m = JSON.parse(m); } catch (_) { return; } }
+    if (!m) return;
+    if (m.action === 'data') {
+        // gleiche Seite weiterzeigen, nur Inhalt erneuern
+        const t = pageT; setData(m.data); if (t) pageT = t;
+    } else if (m.action === 'weather') setWeather(m.data);
+    else if (m.action === 'alarm') setAlarm(m.data);
+    else if (m && m.action === 'page' && pages.length) show(idx + (m.dir || 1));
+});
+setInterval(tick, 250);
+tick();
+requestAnimationFrame(tkLoop);
+
+let ALARM_NOTE = 'Alle Einheiten: Einsatzbereitschaft herstellen und Weisungen der Leitstelle abwarten.';
+const NGI = {
+    wave: '<path d="M2 16c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/><path d="M2 20c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/><path d="M4 12c0-5 4-8 9-8 2.5 0 4.5 1 5.5 2.5-3 0-5.5 2-5.5 5.5"/>',
+    flood: '<path d="M4 11l8-6 8 6"/><path d="M6 10v5h12v-5"/><path d="M2 18c2.5 0 2.5-1.6 5-1.6s2.5 1.6 5 1.6 2.5-1.6 5-1.6 2.5 1.6 5 1.6"/><path d="M2 21.5c2.5 0 2.5-1.6 5-1.6s2.5 1.6 5 1.6 2.5-1.6 5-1.6 2.5 1.6 5 1.6"/>',
+    meteor: '<circle cx="15" cy="15" r="5"/><path d="M11.5 11.5L3 3M14 9.5 8 3.5M9.5 14 3.5 8"/>',
+    quake: '<path d="M2 12h4l2-6 3 12 3-9 2 5 2-2h4"/>',
+    tornado: '<path d="M3 4h18M5 8h14M8 12h9M10 16h5M12 20h2"/>',
+    bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+    flame: '<path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4.5 2-7 2 1 3 3 3 5 1.5-1.5 1-5 1-10z"/>',
+    snow: '<path d="M12 2v20M4 6.5l16 11M20 6.5l-16 11"/><path d="M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5"/>',
+    heat: '<path d="M10 14V4a2 2 0 1 1 4 0v10a4 4 0 1 1-4 0z"/><path d="M12 9v7"/><path d="M18 5h3M18 9h3"/>',
+    power: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.3 1 2.1h5c0-.8.4-1.6 1-2.1A6 6 0 0 0 12 3z"/><path d="M3 3l18 18"/>',
+    volcano: '<path d="M2 21l6-9h8l6 9z"/><path d="M9.5 12 11 9h2l1.5 3"/><path d="M12 6V3M8.5 6.5 7 4.5M15.5 6.5 17 4.5"/>',
+    wind: '<path d="M3 8h11a3 3 0 1 0-3-3"/><path d="M3 12h16a3 3 0 1 1-3 3"/><path d="M3 16h7"/>',
+    hail: '<path d="M7 14a5 5 0 1 1 1-9.9A6 6 0 0 1 19.5 7 3.5 3.5 0 0 1 18 14z"/><circle cx="8" cy="18" r="1.3"/><circle cx="12" cy="20.5" r="1.3"/><circle cx="16" cy="18" r="1.3"/>',
+    sand: '<path d="M3 7h9a2.5 2.5 0 1 0-2.5-2.5"/><path d="M3 11h15a2.5 2.5 0 1 1-2.5 2.5"/><path d="M2 20c3-2 6-2 9 0s6 2 9 0"/><path d="M6 15.5h4"/>',
+    biohazard: '<circle cx="12" cy="12" r="2"/><path d="M12 3a4 4 0 0 0-3.5 6M12 3a4 4 0 0 1 3.5 6"/><path d="M4.2 17.5a4 4 0 0 0 7 .5M4.2 17.5a4 4 0 0 1 1.5-5.8"/><path d="M19.8 17.5a4 4 0 0 1-7 .5M19.8 17.5a4 4 0 0 0-1.5-5.8"/>',
+    rocks: '<path d="M2 20l3.5-6 3 2 3-6 4 4 2-2 4.5 8z"/><path d="M14 4l1.5 2.5M18 3l-.5 3M10.5 6.5l1 1"/>',
+    sunstorm: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><path d="M5 5l2 2M17 17l2 2M19 5l-2 2M5 19l2-2"/><path d="M15 9l-3 3 2 1-3 3"/>',
+    eclipse: '<circle cx="12" cy="12" r="7"/><path d="M14.5 5.5a7 7 0 0 1 0 13 7 7 0 0 0 0-13z" fill="currentColor"/><path d="M12 1.5v1.5M12 21v1.5M1.5 12H3M21 12h1.5"/>',
+    missile: '<path d="M14 4.5c2.5-2.5 6-2.5 6-2.5s0 3.5-2.5 6L10 15.5 8.5 14z"/><path d="M8.5 14 6 12.5l2-3 3.5.5M10 15.5l1.5 2.5 3-2-.5-3.5"/><path d="M6.5 17.5 3 21M5 15l-2 2M9 19l-2 2"/>',
+    heli: '<path d="M3 5h18M12 5v3"/><path d="M5 12a4 4 0 0 1 4-4h4a5 5 0 0 1 5 5v1a2 2 0 0 1-2 2H9a4 4 0 0 1-4-4z"/><path d="M18 12h4M9 16l-1 3h9l-1-3"/>',
+    jet: '<path d="M12 2l1.4 6.2L21 12.5v2l-7.6-2.2-.4 5.2 2.6 2v1.6L12 19.6l-3.6 1.5v-1.6l2.6-2-.4-5.2L3 14.5v-2l7.6-4.3z"/>',
+    siren: '<path d="M7 18v-6a5 5 0 0 1 10 0v6"/><path d="M5 18h14v3H5z"/><path d="M12 2v2M4 6l1.5 1.5M20 6l-1.5 1.5"/>',
+};
+/* Katastrophen-Alarm (ds_naturgewalten): Vollbild-Warnung über allen Seiten */
+const NGSEV = { extrem: ['EXTREME GEFAHR', '#ff2b3d', 4], schwer: ['SCHWERE GEFAHR', '#ff7a1a', 3], 'mäßig': ['GEFAHR', '#ffc21a', 2], hinweis: ['HINWEIS', '#3d8bff', 1] };
+let NGA = [], ngaAt = 0;
+const ngIcon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${NGI[k] || NGI.siren}</svg>`;
+const mmss = s => { s = Math.max(0, Math.floor(s)); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
+function setAlarm(list) {
+    NGA = Array.isArray(list) ? list : [];
+    ngaAt = Date.now();
+    drawAlarm();
+}
+function drawAlarm() {
+    const el = document.getElementById('ngAlarm'), bn = document.getElementById('ngBanner');
+    const list = NGA.map(a => ({ ...a, toActive: a.toActive - (Date.now() - ngaAt) / 1000, left: a.left - (Date.now() - ngaAt) / 1000 })).filter(a => a.left > -5);
+    const big = list.filter(a => a.severity !== 'hinweis').sort((a, b) => (NGSEV[b.severity] || [0, 0, 0])[2] - (NGSEV[a.severity] || [0, 0, 0])[2]);
+    const small = list.filter(a => a.severity === 'hinweis');
+    document.body.classList.toggle('ng-on', big.length > 0);
+    if (!big.length) { el.classList.add('hidden'); el.innerHTML = ''; }
+    else {
+        const a = big[0], sev = NGSEV[a.severity] || NGSEV.schwer;
+        const soon = a.toActive > 0;
+        el.style.setProperty('--c', sev[1]);
+        el.classList.remove('hidden');
+        el.innerHTML = `<div class="nga-band"><div class="nga-stripes"></div><b>⚠ Bevölkerungswarnung · ${sev[0]}</b><div class="nga-stripes r"></div></div>
+            <div class="nga-body"><div class="nga-ic">${ngIcon(a.icon)}</div>
+                <div class="nga-txt"><small>${esc(a.label || '')}${a.stufe ? ` · Stufe ${a.stufe}` : ''}${a.place ? ` · ${esc(a.place)}` : ''}</small><h1>${esc(a.title || a.label || 'WARNUNG')}</h1>
+                    <div class="nga-time"><span>${soon ? 'Eintreffen in' : 'Lage aktiv · noch'}</span><b>${mmss(soon ? a.toActive : a.left)}</b></div>
+                    ${a.text ? `<p>${esc(a.text)}</p>` : ''}
+                    ${(a.tips || []).length ? `<div class="nga-tips">${a.tips.slice(0, 4).map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}</div></div>
+            <div class="nga-foot"><b>${esc(ALARM_NOTE)}</b>${big.length > 1 ? `<span>Weitere Lagen: ${big.slice(1).map(x => esc(x.label)).join(', ')}</span>` : ''}</div>`;
+    }
+    if (bn) {
+        if (small.length && !big.length) { bn.classList.remove('hidden'); bn.innerHTML = `${ngIcon(small[0].icon)}<b>${esc(small[0].title || small[0].label)}</b><span>${small[0].toActive > 0 ? 'ab ' + mmss(small[0].toActive) : 'aktiv · noch ' + mmss(small[0].left)}${small[0].place ? ' · ' + esc(small[0].place) : ''}</span>`; }
+        else bn.classList.add('hidden');
+    }
+}
+setInterval(() => { if (NGA.length) drawAlarm(); }, 1000);
+
+/* Gefängnisausbruch (Justizvollzug): Vollbild-Alarm über allem */
+let ESC = [], escAt = 0;
+function drawEscape() {
+    const el = document.getElementById('escAlarm');
+    if (!ESC.length) { el.classList.add('hidden'); el.innerHTML = ''; return; }
+    const a = ESC[0], since = a.seit + (Date.now() - escAt) / 1000;
+    el.classList.remove('hidden');
+    el.innerHTML = `<div class="nga-band"><div class="nga-stripes"></div><b>⚠ Gefängnisausbruch · alle Einheiten</b><div class="nga-stripes r"></div></div>
+        <div class="nga-body"><div class="esc-ph">${a.foto ? `<img src="${esc(a.foto)}" onerror="this.remove()">` : esc(ini(a.name))}</div>
+            <div class="nga-txt"><small>${esc(D && D.jailName || 'Justizvollzug')} · Häftling flüchtig</small><h1>${esc(a.name)}</h1>
+                <div class="nga-time"><span>Flüchtig seit</span><b>${mmss(since)}</b></div>
+                <div class="esc-grid"><span>Zuletzt gesehen</span><b>${esc(a.ort || 'Gefängnisgelände')}</b><span>Resthaft</span><b>${a.rest} HE</b>
+                    <span>Ursprünglich</span><b>${esc(a.grund || '–')}</b></div></div></div>
+        <div class="nga-foot"><b>Fahndung läuft – Haftbefehl wurde automatisch erlassen. Nicht allein zugreifen, Lage an die Leitstelle melden.</b>${ESC.length > 1 ? `<span>Ebenfalls flüchtig: ${ESC.slice(1).map(x => esc(x.name)).join(', ')}</span>` : ''}</div>`;
+}
+setInterval(() => { if (ESC.length) drawEscape(); }, 1000);
+
+</script>
+</body>
+</html>

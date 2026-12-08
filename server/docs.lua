@@ -81,23 +81,29 @@ builders.akte = function(id)
     }
 end
 
-DS.Action('printDoc', function(ctx, data)
-    local build = builders[data.kind]
-    local doc = build and build(tonumber(data.id))
+--- Ausdruck erzeugen und einer Person ins Inventar legen (MDT-Ausdruck, Strafzettel vor Ort …)
+function DS.GiveDocument(target, kind, refId, byName)
+    local build = builders[kind]
+    local doc = build and build(tonumber(refId))
     if not doc then return false, 'Vorgang nicht gefunden.' end
-    if not inv:CanCarryItem(ctx.src, Config.Items.document, 1) then return false, 'Dein Inventar ist voll.' end
-
+    if not inv:CanCarryItem(target, Config.Items.document, 1) then return false, 'Das Inventar ist voll.' end
     local id = docId()
     local now = os.time()
     doc.gedruckt = now
-    doc.gedrucktVon = ctx.name
+    doc.gedrucktVon = byName
     MySQL.insert.await('INSERT INTO ds_polizei_dokumente (id, typ, titel, daten, erstellt_von, erstellt_am) VALUES (?, ?, ?, ?, ?, ?)',
-        { id, doc.typ, DS.Clean(doc.titel or '', 150), DS.Json(doc), ctx.name, now })
-    inv:AddItem(ctx.src, Config.Items.document, 1, {
+        { id, doc.typ, DS.Clean(doc.titel or '', 150), DS.Json(doc), byName, now })
+    inv:AddItem(target, Config.Items.document, 1, {
         label = ('%s %s'):format(doc.typ, doc.nr),
         description = ('%s%s\nAusgedruckt %s'):format(doc.empfaenger and ('Für: ' .. doc.empfaenger .. '\n') or '', doc.titel ~= doc.typ and doc.titel or '', os.date('%d.%m.%Y %H:%M', now)),
         docId = id,
     })
+    return id
+end
+
+DS.Action('printDoc', function(ctx, data)
+    local id, err = DS.GiveDocument(ctx.src, data.kind, data.id, ctx.name)
+    if not id then return false, err == 'Das Inventar ist voll.' and 'Dein Inventar ist voll.' or err end
     return { id = id }
 end)
 
