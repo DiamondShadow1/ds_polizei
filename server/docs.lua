@@ -1,6 +1,6 @@
 -- Ausdrucke (Inventar-Dokumente), Schwarzes Brett, Statistik, Beamter am Boden
 
-local inv = exports.ox_inventory
+local inv = OXI
 
 CreateThread(function()
     while not DS.Ready do Wait(200) end
@@ -205,11 +205,15 @@ RegisterNetEvent('ds_polizei:officerDown', function(street)
     lastDown[src] = os.time()
 
     local c = GetEntityCoords(GetPlayerPed(src))
-    DS.CreateCall({
+    local callId = DS.CreateCall({
         title = ('BEAMTER VERLETZT – %s'):format(unit.callsign),
         description = ('%s ist kampfunfähig und reagiert nicht mehr. Rettungsdienst nachfordern!'):format(unit.name),
         coords = c, street = DS.Clean(street or '', 120), priority = 1, origin = 'beamter_verletzt',
     })
+    -- ab 5.1.1: Rettungsdienst (ds_krankenhaus) automatisch mitalarmieren
+    if Config.Partner and Config.Partner.autoInjured and DS.PartnerRequest and DS.PartnerUp and DS.PartnerUp() then
+        DS.PartnerRequest(Calls[callId], ('%s ist verletzt und reagiert nicht mehr (automatische Meldung).'):format(unit.callsign), 1, 'System')
+    end
     unit.prevStatus = unit.status ~= 0 and unit.status or unit.prevStatus
     unit.status, unit.since = 0, os.time()
     TriggerClientEvent('ds_polizei:statusSet', src, 0)

@@ -7,7 +7,7 @@ Config.Debug = false
 
 -- Sprache / Language / Język (ab 5.1): 'en' = English, 'de' = Deutsch, 'pl' = Polski
 -- Übersetzungen stehen in locales/en.json und locales/pl.json (Schlüssel = deutscher Text) und lassen sich dort anpassen.
-Config.Locale = 'en'
+Config.Locale = 'de'
 -- Jeder Beamte kann im MDT unter Einstellungen seine eigene Sprache wählen (false = immer Config.Locale)
 Config.AllowPlayerLocale = true
 
@@ -17,10 +17,10 @@ Config.Jobs = {
 }
 
 -- Organisationsname (Desktop, Kopfzeilen, Funkgerät)
-Config.OrgName  = 'Police Department'
-Config.OrgShort = 'PD'
--- Logo/Abzeichen (Startsequenz, Dock, Gutachten, Ausdrucke). Leer lassen = eingebautes Polizeistern-Logo.
--- Eigenes Bild nach html/img/ legen, z. B. 'img/logo.png'
+Config.OrgName  = 'Redwater County Police Department'
+Config.OrgShort = 'RCPD'
+-- Logo/Abzeichen (Startsequenz, Dock, Ausdrucke). Leer lassen = eingebautes Polizeistern-Logo.
+-- Eigenes Bild nach html/img/ legen. Mitgeliefert: 'img/rcpd_abzeichen.svg' (Redwater County), 'img/acpd_abzeichen.svg' (Anova City), 'img/wappen.png' (Kreis Mühlheim)
 Config.OrgLogo  = ''
 
 -- Mindestränge (ESX job grade) für bestimmte Rechte
@@ -46,6 +46,13 @@ Config.Permissions = {
     jailOffline     = 3,   -- Person einliefern, die gerade nicht in der Stadt ist (wird beim Einloggen eingeliefert)
     manageTV        = 4,   -- Wachen-TV aufstellen und entfernen (/pdtv)
     jailZone        = 4,   -- Gefängnis-Zone abstecken (/jailzone)
+    aktenSenden     = 0,   -- Aktenaustausch (ds_akten): Akten an DOJ/Krankenhaus senden, anfordern, Anfragen beantworten
+}
+
+-- Aktenaustausch mit DOJ und Krankenhaus (ab 5.2, braucht die Resource ds_akten). Im MDT: Programm „Aktenaustausch“.
+Config.Akten = {
+    requireDuty = false,          -- true = nur im Dienst
+    takeType    = 'Ermittlung',   -- Aktenart, wenn eine eingegangene Akte als neue Polizeiakte übernommen wird
 }
 
 ---------------------------------------------------------------------
@@ -63,6 +70,7 @@ Config.Items = {
     mobileRadar        = 'mobiler_blitzer',      -- mobiler Blitzer zum Aufstellen
     lidar              = 'laserpistole',         -- Laser-Geschwindigkeitsmesser (Lidar)
     gpsSender          = 'gps_sender',           -- GPS-Sender zum Einbauen in ein Fahrzeug (ab 4.4)
+    -- ab 5.4 (Streifen-Paket, Einstellungen in config_streife.lua): alkoholtester, drogentest, nagelband
 }
 
 ---------------------------------------------------------------------
@@ -74,8 +82,7 @@ Config.MDT = {
     command       = 'mdt',
     key           = 'F6',       -- Standardtaste (jeder Spieler kann sie in den GTA-Einstellungen ändern)
     prop          = 'prop_cs_tablet',
-    -- Hintergrundbild des Desktops (html/img/), z. B. 'img/hintergrund.jpg'. Leer lassen = Polizeiblau.
-    -- Jeder Beamte kann unter Einstellungen wechseln.
+    -- Hintergrundbild des Desktops (html/img/). Leer lassen = Polizeiblau. Jeder Beamte kann unter Einstellungen wechseln.
     wallpaper     = '',
     animDict      = 'amb@code_human_in_bus_passenger_idles@female@tablet@base',
     anim          = 'base',
@@ -86,7 +93,7 @@ Config.MDT = {
 ---------------------------------------------------------------------
 Config.Duty = {
     points = {
-        { coords = vec3(441.1, -981.9, 30.69), label = 'Stempeluhr Wache' },
+        { coords = vec3(220.6404, -434.0170, 45.3293), label = 'Stempeluhr Wache' },
     },
     radius = 1.5,
 
@@ -102,9 +109,7 @@ Config.Duty = {
 }
 
 ---------------------------------------------------------------------
--- WIRTSCHAFT (optional: Staatskasse/Steuern über ein externes Script, z. B. ds_staatswirtschaft)
--- Ohne ein solches Script gehen Bußgelder aufs Polizeikonto und Gehälter werden ohne Steuer gezahlt.
--- Eigene Anbindung: Funktionen DS.BookFine / DS.ApplyIncomeTax in server/bridge.lua anpassen.
+-- ANBINDUNG ds_staatswirtschaft
 ---------------------------------------------------------------------
 Config.Economy = {
     useStaatswirtschaft = true,           -- wird automatisch deaktiviert, wenn die Resource nicht läuft
@@ -121,14 +126,14 @@ Config.Economy = {
 Config.Dispatch = {
     -- Leitstellen-PCs: dort öffnet sich der Desktop im Leitstellen-Modus mit vollen Rechten
     consoles = {
-        { coords = vec3(440.3, -978.8, 30.69), label = 'Leitstellen-Arbeitsplatz' },
+        { coords = vec3(232.8288, -421.5332, 47.9191), label = 'Leitstellen-Arbeitsplatz' },
     },
     consoleRadius = 1.2,
     -- false = Leitstellen-PC öffnet in Tablet-Größe (wie das MDT-Tablet), true = bildschirmfüllend
     consoleFullscreen = false,
 
     -- Notruf für alle Spieler
-    emergencyCommand = '110',
+    emergencyCommand = '911',
     emergencyCooldown = 60,          -- Sekunden
 
     -- Automatische Meldung "Schüsse gefallen", wenn Zivilisten schießen
@@ -142,6 +147,16 @@ Config.Dispatch = {
     callBlipTime  = 120,             -- Sekunden, die ein neuer Einsatz auf der Karte blinkt
     autoWaypointOnAssign = true,
     maxClosedCalls = 25,             -- abgeschlossene Einsätze, die in der Liste bleiben
+}
+
+-- Austausch mit dem Rettungsdienst (ds_krankenhaus, ab 5.1.1):
+-- Im Einsatz „Rettungsdienst anfordern“ → der Einsatz erscheint in der RD-Leitstelle, Notizen/Abschluss laufen in beide Richtungen.
+Config.Partner = {
+    enabled     = true,
+    resource    = 'ds_krankenhaus',
+    label       = 'Rettungsdienst',
+    short       = 'RCMC',
+    autoInjured = true,      -- Beamter verletzt (automatische Meldung) → Rettungsdienst automatisch mitalarmieren
 }
 
 -- FMS-Status (Funkmeldesystem) – Taste auf dem Funkgerät = Status
@@ -169,16 +184,18 @@ Config.Radio = {
     maxChannel  = 500,
     -- Diese Kanäle sind nur für Polizei im Dienst (pma-voice addChannelCheck)
     restrictedChannels = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 },
+    -- Davon gemeinsam mit dem Rettungsdienst (ds_krankenhaus im Dienst darf ebenfalls hinein) / shared with EMS
+    sharedChannels = { 10 },
     channelNames = {
-        [1]  = 'PD Leitstelle',
-        [2]  = 'PD Streife 1',
-        [3]  = 'PD Streife 2',
-        [4]  = 'PD Einsatz',
-        [5]  = 'PD Detectives',
-        [6]  = 'PD SWAT',
-        [7]  = 'PD Traffic',
-        [8]  = 'PD Ausbildung',
-        [9]  = 'PD Führung',
+        [1]  = 'RCPD Leitstelle',
+        [2]  = 'RCPD Streife 1',
+        [3]  = 'RCPD Streife 2',
+        [4]  = 'RCPD Einsatz',
+        [5]  = 'RCPD Detectives',
+        [6]  = 'RCPD SWAT',
+        [7]  = 'RCPD Traffic',
+        [8]  = 'RCPD Ausbildung',
+        [9]  = 'RCPD Führung',
         [10] = 'BOS Gemeinsam',
     },
     defaultChannel = 1,
@@ -191,9 +208,9 @@ Config.LiveMap = {
     interval = 2000,     -- ms zwischen Positions-Updates
     blips    = true,     -- Kollegen auch ingame auf der Minimap anzeigen
     blipSprite = 1, blipScale = 0.8,
-    -- Kartenbild: html/img/map.jpg (eigenes Bild, siehe README). Die Werte beschreiben, welchen Weltbereich das Bild abdeckt.
-    -- Voreingestellt für die verbreitete quadratische GTA-V-Kachelkarte (Leaflet-Atlas/Satellit, jede Auflösung).
-    -- Andere Karte? Mit dem Lineal-Knopf in der Live-Map über zwei Punkte kalibrieren.
+    -- Kartenbild: html/img/map.jpg (GTA-V-Kachelkarte, quadratisch). Die Werte beschreiben, welchen Weltbereich das Bild abdeckt.
+    -- Für diese Karte sind sie fertig eingemessen – auch eine höher aufgelöste Version derselben Karte passt ohne Änderung.
+    -- Eigene Karte? Mit dem Lineal-Knopf in der Live-Map über zwei Punkte neu kalibrieren.
     image  = 'img/map.jpg',
     -- Kachelkarte (scharf bei jedem Zoom, lädt nur den sichtbaren Ausschnitt): Ordner mit info.json.
     -- Erstellen aus einem großen Kartenbild mit tools/karte_kacheln.html. Fehlt der Ordner, wird image benutzt.
@@ -402,6 +419,24 @@ Config.Fines = {
     },
 }
 
+---------------------------------------------------------------------
+-- GESETZBUCH (ab 5.3)
+-- Liest das Gesetzbuch von Redwater County – dieselbe Datei wie ds_doj und ds_stadtverwaltung.
+-- Reihenfolge: ds_stadtverwaltung/shared/gesetze.lua, danach die eigene Kopie ds_polizei/data/gesetze.lua.
+-- Neu einlesen ohne Neustart: in der Server-Konsole  ds_polizei_gesetze
+---------------------------------------------------------------------
+Config.Gesetzbuch = {
+    enabled       = true,
+    sources       = { 'ds_stadtverwaltung:shared/gesetze.lua', 'self:data/gesetze.lua' },
+    -- Bußgeldkatalog aus dem Gesetzbuch: alle Tatbestände mit Geldstrafe, OHNE Haft und OHNE Staatsstraftat.
+    -- Straftaten mit Haft bleiben Sache des DOJ (Anklage über ds_doj).
+    finesFromLaws = true,
+    -- Den eigenen Katalog oben (Config.Fines) zusätzlich anzeigen? Blitzer und Strafzettel nutzen ihn intern weiter.
+    showOwnFines  = false,
+    ownFinesFirst = true,
+    maxFine       = 0,      -- Tatbestände mit Höchstbetrag darüber nicht als Bußgeld anbieten (0 = keine Grenze)
+}
+
 Config.RecordTypes = { 'Einsatzbericht', 'Festnahme', 'Verkehrsunfall', 'Ermittlung', 'Anzeige', 'Durchsuchung' }
 
 ---------------------------------------------------------------------
@@ -409,7 +444,7 @@ Config.RecordTypes = { 'Einsatzbericht', 'Festnahme', 'Verkehrsunfall', 'Ermittl
 ---------------------------------------------------------------------
 Config.ANPR = {
     enabled  = true,
-    autoOn   = true,           -- beim Einsteigen automatisch an
+    autoOn   = false,           -- beim Einsteigen automatisch an
     command  = 'anpr',         -- an/aus
     key      = 'F10',
     vehicleClasses = { [18] = true },   -- 18 = Einsatzfahrzeuge
@@ -520,10 +555,10 @@ Config.Jail = {
         findChanceWork = 0.03,   -- 3 % Chance pro erledigter Arbeit, Werkzeug zu finden
         searchChance   = 0.05,   -- 5 % Chance beim Durchsuchen einer Stelle
         searchCooldown = 900,    -- Sekunden, bis dieselbe Stelle wieder durchsucht werden kann
-        search = {               -- unauffällige Stellen ohne Markierung   (BITTE PRÜFEN)
-            { label = 'Mülltonne an der Kantine',  coords = vec3(1700.5, 2535.0, 45.56) },
-            { label = 'Werkzeugkiste Hausmeister', coords = vec3(1640.5, 2525.0, 45.56) },
-            { label = 'Matratze in der Zelle',     coords = vec3(1676.0, 2548.0, 45.56) },
+        search = {               -- unauffällige Stellen ohne Markierung
+            { label = 'Mülltonne an der Kantine',  coords = vec3(1787.8466, 2548.8008, 45.6073) },
+            { label = 'Werkzeugkiste Hausmeister', coords = vec3(1689.4824, 2552.1006, 45.5649) },
+            { label = 'Matratze in der Zelle',     coords = vec3(1745.3054, 2573.8738, 45.6073) },
         },
         minPolice  = 2,          -- so viele Polizisten müssen im Dienst sein
         minServed  = 300,        -- Sekunden seit Einlieferung/Einloggen, bevor ein Ausbruch geht
@@ -590,8 +625,9 @@ Config.Interaction = {
     ticketTime      = 4000,
     unlockTime      = 8000,        -- Fahrzeug öffnen
     ticketDocument  = true,        -- Bußgeldbescheid landet als Ausdruck im Inventar der Person (bei Strafzetteln: beim Halter, wenn er in der Stadt ist)
-    parkingFine     = 'Falschparken / Behinderung',   -- beim Strafzettel am Fahrzeug schon ausgewählt (Name aus Config.Fines)
+    parkingFine     = '§ 22 StVO – Unerlaubtes Parken',   -- beim Strafzettel am Fahrzeug schon ausgewählt (Name aus dem Bußgeldkatalog; eigener Katalog: 'Falschparken / Behinderung')
     -- Hände hoch für alle Spieler (Durchsuchen geht nur, wenn die Person gefesselt ist, die Hände oben hat oder am Boden liegt)
+    releaseKey      = 'X',         -- Führen/Tragen beenden (geht immer, auch ohne die Person anzuvisieren)
     handsUp         = { enabled = true, key = 'X' },
 }
 
@@ -655,8 +691,8 @@ Config.OfficerDown = {
 -- AUSDRUCKE
 ---------------------------------------------------------------------
 Config.Documents = {
-    authority = 'Police Department',  -- Kopfzeile auf Ausdrucken
-    address   = 'Mission Row Police Station',
+    authority = 'Redwater County Police Department',  -- Kopfzeile auf Ausdrucken
+    address   = 'Police Headquarters, Redwater County',
     keepDays  = 60,            -- so lange bleiben Ausdrucke lesbar
 }
 
@@ -681,11 +717,11 @@ Config.Files = {
 -- WAFFENKAMMER – Dienstwaffen mit Seriennummer (im MDT nachverfolgbar)
 ---------------------------------------------------------------------
 -- Jede ausgegebene Waffe bekommt eine eigene Seriennummer und ist im Waffenregister des MDT auf den Beamten eingetragen
--- („Dienstwaffe PD – ausgegeben an A-12 Max Muster“). Rückgabe ebenfalls an der Waffenkammer.
+-- („Dienstwaffe RCPD – ausgegeben an A-12 Mike Volkov“). Rückgabe ebenfalls an der Waffenkammer.
 Config.Armory = {
     enabled   = true,
     locations = {
-        { coords = vec3(451.7, -980.1, 30.69), label = 'Waffenkammer' },   -- Mission Row – auf deinen Raum anpassen (/pol_coords)
+        { coords = vec3(245.0169, -439.3015, 45.3293), label = 'Waffenkammer' },   -- Wache RCPD (/pol_coords zum Anpassen)
     },
     radius       = 1.5,
     serialPrefix = 'PD',          -- Seriennummer: PD-26-00042 (Präfix-Jahr-laufende Nummer)
@@ -706,6 +742,9 @@ Config.Armory = {
         { name = 'ammo-rifle',        label = 'Munition 5,56 mm',      count = 90, grade = 3 },
         { name = 'WEAPON_NIGHTSTICK', label = 'Schlagstock',           count = 1,  grade = 0 },
         { name = 'WEAPON_FLASHLIGHT', label = 'Taschenlampe',          count = 1,  grade = 0 },
+        { name = 'alkoholtester',     label = 'Atemalkohol-Messgerät', count = 1,  grade = 0 },
+        { name = 'drogentest',        label = 'Drogenschnelltest',     count = 5,  grade = 0 },
+        { name = 'nagelband',         label = 'Nagelband',             count = 2,  grade = 1 },
     },
 }
 
@@ -718,7 +757,7 @@ Config.Garage = {
     adminGroups  = { admin = true, superadmin = true },
     adminGrade   = false,                           -- zusätzlich: ab diesem Polizei-Rang darf man sie verwalten (false = nur Admins)
 
-    platePrefix   = 'PD',                           -- Kennzeichen: PD 12345 (max. 8 Zeichen gesamt)
+    platePrefix   = 'RCPD',                         -- Kennzeichen: RCPD 123 (max. 8 Zeichen gesamt)
     maxPerOfficer = 1,                              -- gleichzeitig ausgeparkte Fahrzeuge pro Beamter
     radius        = 2.0,                            -- Zugangspunkt (zu Fuß)
     parkRadius    = 8.0,                            -- Einparken (im Fahrzeug)
@@ -785,7 +824,7 @@ Config.Lockers = {
     radius      = 1.5,
     requireDuty = false,       -- true = nur im Dienst
     locations = {
-        { coords = vec3(452.6, -992.8, 30.69), label = 'Mein Spind' },
+        { coords = vec3(232.6238, -438.4630, 45.3293), label = 'Mein Spind' },
     },
 }
 

@@ -8,6 +8,16 @@ if not IsPolice then
     function IsPolice() return PlayerData.job and Config.Jobs[PlayerData.job.name] ~= nil end
     function Notify(msg, ntype, duration) lib.notify({ title = Config.OrgShort, description = msg, type = ntype or 'inform', duration = duration or 5000 }) end
 end
+if not Locale then
+    -- shared/locale.lua wurde nicht geladen (meist: neue Version eingespielt, aber kein "refresh" in der Server-Konsole)
+    print('^1[ds_polizei] shared/locale.lua wurde nicht geladen. In der Server-Konsole "refresh" und danach "ensure ds_polizei" eingeben (oder Server neu starten). Bis dahin laufen alle Texte auf Deutsch.^0')
+    Locale = { lang = 'de', dicts = {}, memo = {}, Languages = { { code = 'de', label = 'Deutsch' } } }
+    function Locale.Load(l) Locale.dicts[l] = Locale.dicts[l] or { exact = {}, patterns = {}, raw = {} } return Locale.dicts[l] end
+    function Locale.Translate(s) return s end
+    function Locale.Set() end
+    function Locale.SetPlayer() end
+    T = T or function(s, ...) if select('#', ...) > 0 then return s:format(...) end return s end
+end
 OnDuty = LocalPlayer.state.ds_duty == true
 MDTOpen = false
 NuiReady = false
@@ -90,7 +100,7 @@ function OpenMDT(consoleIndex)
     if not IsPolice() then return Notify('Das MDT ist nur für Polizeibeamte.', 'error') end
     if not consoleIndex then
         if Config.MDT.requireDuty and not OnDuty then return Notify('Stempel dich zuerst ein.', 'error') end
-        if Config.MDT.requireItem and (exports.ox_inventory:Search('count', Config.Items.tablet) or 0) < 1 then
+        if Config.MDT.requireItem and (OXI:Search('count', Config.Items.tablet) or 0) < 1 then
             return Notify('Du hast kein MDT-Tablet dabei.', 'error')
         end
     end
@@ -173,6 +183,12 @@ RegisterNUICallback('action', function(body, cb)
         elseif body.name == 'getPerson' then resolveModels(res.data.vehicles) end
     end
     cb(res or { ok = false, error = 'Keine Antwort vom Server' })
+end)
+
+-- Aktenaustausch (ds_akten): Anfragen aus dem MDT-Programm weiterleiten
+RegisterNUICallback('akten', function(d, cb)
+    if GetResourceState('ds_akten') ~= 'started' then return cb({ ok = false, error = 'Der Aktenaustausch (ds_akten) läuft nicht.' }) end
+    cb(exports.ds_akten:Call(d.action, d.data or {}))
 end)
 
 RegisterNUICallback('close', function(_, cb)

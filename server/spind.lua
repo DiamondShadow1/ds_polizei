@@ -11,5 +11,5 @@ CreateThread(function()
     local coords = {}
     for _, l in ipairs(L.locations) do coords[#coords + 1] = l.coords end
     -- owner = true: ox_inventory legt für jeden Charakter ein eigenes Fach an
-    exports.ox_inventory:RegisterStash(STASH, L.label or 'Spind', L.slots or 30, L.weight or 60000, true, groups, coords)
+    OXI:RegisterStash(STASH, L.label or 'Spind', L.slots or 30, L.weight or 60000, true, groups, coords)
 end)

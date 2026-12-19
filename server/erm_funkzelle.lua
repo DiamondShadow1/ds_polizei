@@ -1,7 +1,7 @@
 -- Funkzellenabfrage: Handys protokollieren, Antrag, Genehmigung durch Staatsanwalt, Auswertung
 
 local FZ = Config.Ermittlung.Funkzelle
-local inv = exports.ox_inventory
+local inv = OXI
 local Cur = {}       -- [src] = { row, cell, num, from, to }
 
 CreateThread(function()

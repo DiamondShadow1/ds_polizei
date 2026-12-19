@@ -2,6 +2,35 @@
 
 Alle Änderungen an ds_polizei. Die neueste Version steht oben.
 
+## [5.4.0] – Streifen-Paket: 10 neue Funktionen (19.12.2026)
+Alle Einstellungen in der neuen `config_streife.lua`, jede Funktion einzeln abschaltbar (`enabled = false`). Neues MDT-Programm **Streifendienst** (Verwahrung, Punkte, Fahndungsplakate, Akademie). Neue Items: `alkoholtester`, `drogentest`, `nagelband`.
+- **Atemalkohol- und Drogenschnelltest** ([ALT] an der Person): Zustimmung oder Verweigerung, Werte aus dem Labor von `ds_krankenhaus`, Vermerk in der Personenakte.
+- **Nagelband**: auslegen und einsammeln, platzt nur die Reifen, die das Band berühren.
+- **Absperrungen** (`/absperren`): Pylonen, Baken, Barrieren, Blinklicht, Scheinwerfer, Schild – mit Vorschau und Drehen; KI-Verkehr fährt im Umkreis langsam.
+- **Punkte-System**: Bußgelder geben automatisch Punkte (Regeln + Geschwindigkeit), ab 8 Punkten Führerschein-Entzug (`user_licenses`), Verfall nach 30 Tagen.
+- **Fahrzeuge sicherstellen / Verwahrstelle**: Abholung gegen Gebühr (Staatskasse), Freigabe im MDT.
+- **Dashcam**: Live-Ansicht im Fahrzeug von der Frontkamera, Blaulicht startet die Aufnahme mit Markierung.
+- **Hubschrauber-Kamera**: Zoom, Nacht-/Wärmebild, Ziel verfolgen, Suchscheinwerfer (für alle sichtbar), Kennzeichen-Abfrage.
+- **Fahndungsplakate** an Brettern in der Stadt, automatisch als Artikel in `ds_news` (optional TV-Eilmeldung).
+- **Metalldetektor** an Eingängen, Prüfung auf dem Server, Meldung an die Polizei.
+- **Polizei-Akademie**: Theorie, Schießstand, Fahrprüfung, Lehrgänge in der Personalverwaltung, Heli-Kamera optional nur mit Lehrgang.
+- **Inventar**: alle Aufrufe laufen über `shared/inventar_bridge.lua` (`OXI`). Mit ox_inventory wie bisher; ohne ox_inventory (z. B. HEX Inventory) über die Resource `ds_inventar`.
+- `[ALT]`-Menü lässt sich von anderen Teilen erweitern (`IARegister`).
+
+## [5.3.0] – Gesetzbuch im MDT (14.12.2026)
+- Neues Programm **Gesetzbuch** mit Suche, Filtern (Bußgeld vor Ort, Staatsstraftaten) und farbigem Strafmaß.
+- Eine Quelle für Polizei, DOJ und Stadtverwaltung (`ds_stadtverwaltung/shared/gesetze.lua`, sonst `data/gesetze.lua`), neu einlesen mit `ds_polizei_gesetze`.
+- Bußgeldkatalog wird aus dem Gesetz erzeugt (Tatbestände mit Geldstrafe ohne Haft und ohne Staatsstraftat).
+
+## [5.2.0] – Aktenaustausch mit DOJ und Krankenhaus
+- Programm **Aktenaustausch** (braucht `ds_akten`): Akten senden, anfordern, Anfragen beantworten, eingegangene Akten übernehmen.
+
+## [5.1.2] – Führen/Tragen mit [X] beenden
+- **[X]** lässt eine geführte Person los bzw. setzt eine getragene Person ab (`Config.Interaction.releaseKey`).
+
+## [5.1.1] – Austausch mit dem Rettungsdienst (ds_krankenhaus)
+- Rettungsdienst aus der Leitstelle anfordern, verknüpfte Einsätze, „Beamter verletzt“ alarmiert automatisch, gemeinsamer BOS-Funkkanal.
+
 ## [5.1.0] – Sprachen, Sky-Phone-Notruf, Pulsmessgerät, neue Symbole (08.12.2026)
 - **Sprachen:** English (neuer Standard), Deutsch, Polski. Jeder Beamte wählt seine Sprache im MDT (*Einstellungen*), `Config.Locale`, `Config.AllowPlayerLocale`. Übersetzt werden MDT, Wachen-TV, Benachrichtigungen, ox_lib-Menüs und -Dialoge, Blips, Chat-Hilfen und Tastenbelegungen. Wörterbücher: `locales/en.json`, `locales/pl.json` (Schlüssel = deutscher Text).
 - **Sky Phone:** Anrufe bei der Polizei-Firma (z. B. 911) werden zum Einsatz mit ungefährem Bereich (Kreis, kein Live-Tracking). Dienst = Anrufbereitschaft, Leitstellen-PC = Disponent, Annahme weist zu, verpasste Anrufe → Prio 1. `Config.SkyPhone`.

@@ -66,6 +66,7 @@ local function endDuty(src, silent)
 
     if DS.BodycamStop then DS.BodycamStop(src) end
     if DS.PhoneDuty and GetPlayerName(src) then DS.PhoneDuty(src, false) end
+    if DS.IntRelease then DS.IntRelease(src) end   -- geführte/getragene Person loslassen
     Duty[src], Units[src], Dispatchers[src] = nil, nil, nil
     if GetPlayerName(src) then
         setDutyState(src, false)

@@ -3,7 +3,7 @@
 local K9 = Config.Ermittlung.K9
 local Trails = {}       -- [identifier] = { {t, x, y, z, v}, ... }
 local Ids = {}          -- [src] = identifier
-local inv = exports.ox_inventory
+local inv = OXI
 
 local function idOf(src)
     if not Ids[src] then Ids[src] = DS.GetIdentifier(src) end

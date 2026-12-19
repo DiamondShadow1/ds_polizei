@@ -55,6 +55,7 @@ function DS.CreateCall(data)
         origin = data.origin or 'system',
         caller = data.caller and DS.Clean(data.caller, 80) or nil,
         area = tonumber(data.area) and math.floor(tonumber(data.area)) or nil,   -- ungefährer Bereich (Meter), z. B. Telefon-Notruf
+        link = DS.CleanLink and DS.CleanLink(data.link) or nil,                   -- verknüpfter Einsatz des Rettungsdienstes (ab 5.1.1)
         created = os.time(),
         status = 'offen',
         units = {},
@@ -119,6 +120,7 @@ local function assign(src, callId, by)
     unit.call = callId
     call.notes[#call.notes + 1] = { time = os.time(), author = by, text = unit.callsign .. ' zugewiesen' }
     TriggerClientEvent('ds_polizei:assigned', src, call)
+    if DS.PartnerNotify then DS.PartnerNotify(call, unit.callsign .. ' alarmiert') end
     return true
 end
 
@@ -174,6 +176,7 @@ DS.Action('closeCall', function(ctx, data)
     for _, s in ipairs(call.units) do
         if Units[s] and Units[s].call == call.id then Units[s].call = nil end
     end
+    if DS.PartnerNotify then DS.PartnerNotify(call, 'Einsatz abgeschlossen') end
     MySQL.insert('INSERT INTO `ds_polizei_einsatzlog` (`einsatz`, `titel`, `ort`, `daten`, `erstellt_am`, `beendet_am`) VALUES (?, ?, ?, ?, ?, ?)',
         { call.id, call.title, call.street, DS.Json(call), call.created, call.closed })
 

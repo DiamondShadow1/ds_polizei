@@ -262,14 +262,9 @@ end
 DS.Action('issueFine', function(ctx, data)
     local id = DS.Clean(data.identifier or '', 64)
     if id == '' then return false, 'Keine Person ausgewählt.' end
-    local total, labels = 0, {}
-    for _, label in ipairs(type(data.items) == 'table' and data.items or {}) do
-        local amount = fineIndex[label]
-        if amount then total = total + amount; labels[#labels + 1] = label end
-    end
+    -- Beträge kommen aus Config.Fines bzw. dem Gesetzbuch; bei Spannen wird der Wunschbetrag begrenzt
+    local total, reason = DS.FineSum(data.items, data.amounts, data.note, 300)
     if total <= 0 then return false, 'Keine Tatbestände ausgewählt.' end
-    local note = DS.Clean(data.note or '', 300)
-    local reason = table.concat(labels, ', ') .. (note ~= '' and (' – ' .. note) or '')
     local name = DS.Clean(data.name or '', 100)
 
     local fineId, paid, online = DS.IssueFine(id, name, total, reason, ctx.name)

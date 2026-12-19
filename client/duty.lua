@@ -62,6 +62,6 @@ CreateThread(function()
     if Config.EvidenceLocker.enabled then
         addPoint(Config.EvidenceLocker.coords, 1.5,
             function() return OnDuty and '[E] Asservatenkammer' or nil end,
-            function() exports.ox_inventory:openInventory('stash', 'ds_polizei_asservate') end)
+            function() OXI:openInventory('stash', 'ds_polizei_asservate') end)
     end
 end)

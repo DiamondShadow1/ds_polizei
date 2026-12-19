@@ -4,7 +4,7 @@ local I = Config.Interaction or {}
 if I.enabled == false then return end
 
 local myId = GetPlayerServerId(PlayerId())
-local inv = exports.ox_inventory
+local inv = OXI
 local UNARMED = joaat('WEAPON_UNARMED')
 
 local function sid(ped) local p = NetworkGetPlayerIndexFromPed(ped) return p ~= -1 and GetPlayerServerId(p) or nil end
@@ -40,19 +40,51 @@ local function progress(label, ms, dict, clip, flag)
 end
 
 ---------------------------------------------------------------------
--- Bußgeld-Dialog (Tatbestände aus Config.Fines)
+-- Bußgeld-Dialog (Tatbestände aus Config.Fines und – ab 5.3 – aus dem Gesetzbuch)
 ---------------------------------------------------------------------
-local function fineDialog(title, preselect)
-    local opts = {}
-    for _, cat in ipairs(Config.Fines) do
-        for _, it in ipairs(cat.items) do opts[#opts + 1] = { value = it.label, label = ('%s · %s $'):format(it.label, it.amount) } end
+local fineCat, fineCatAt = nil, 0
+local function fineCatalog()
+    if not fineCat or GetGameTimer() - fineCatAt > 300000 then
+        local c = lib.callback.await('ds_polizei:fineCatalog', false)
+        if type(c) == 'table' and #c > 0 then fineCat, fineCatAt = c, GetGameTimer() end
     end
+    return fineCat or Config.Fines
+end
+
+local function fmtMoney(n) return tostring(math.floor(n or 0)):reverse():gsub('(%d%d%d)', '%1.'):reverse():gsub('^%.', '') end
+
+local function fineDialog(title, preselect)
+    local opts, byLabel = {}, {}
+    for _, cat in ipairs(fineCatalog()) do
+        for _, it in ipairs(cat.items) do
+            byLabel[it.label] = it
+            local amt = it.min and (it.min > 0 and ('%s–%s $'):format(fmtMoney(it.min), fmtMoney(it.max)) or ('bis %s $'):format(fmtMoney(it.max))) or (fmtMoney(it.amount) .. ' $')
+            opts[#opts + 1] = { value = it.label, label = ('%s · %s'):format(it.label, amt) }
+        end
+    end
+    local pre = {}
+    for _, l in ipairs(preselect or {}) do if byLabel[l] then pre[#pre + 1] = l end end
     local r = lib.inputDialog(title, {
-        { type = 'multi-select', label = 'Tatbestände', options = opts, required = true, searchable = true, default = preselect },
+        { type = 'multi-select', label = 'Tatbestände', options = opts, required = true, searchable = true, default = #pre > 0 and pre or nil },
         { type = 'input', label = 'Ergänzung (optional)', placeholder = 'z. B. Ort, Uhrzeit, Verhalten', max = 200 },
     })
     if not r or not r[1] or #r[1] == 0 then return nil end
-    return r[1], r[2]
+    -- Tatbestände mit Spanne (z. B. „bis zu 10.000 $“): Betrag festlegen
+    local ranged, rows = {}, {}
+    for _, label in ipairs(r[1]) do
+        local it = byLabel[label]
+        if it and it.min then
+            ranged[#ranged + 1] = it
+            rows[#rows + 1] = { type = 'number', label = it.label, description = ('Rahmen %s–%s $'):format(fmtMoney(math.max(1, it.min)), fmtMoney(it.max)), min = math.max(1, it.min), max = it.max, default = it.max, required = true }
+        end
+    end
+    local amounts = {}
+    if #ranged > 0 then
+        local a = lib.inputDialog('Betrag im Strafrahmen', rows)
+        if not a then return nil end
+        for i, it in ipairs(ranged) do amounts[it.label] = tonumber(a[i]) or it.max end
+    end
+    return r[1], r[2], amounts
 end
 
 ---------------------------------------------------------------------
@@ -79,13 +111,13 @@ local P = {
         run = function(ped) cb('ds_polizei:intEscort', sid(ped), isDown(ped)) end },
     { name = 'unescort', label = 'Loslassen', icon = 'hand',
         show = function(ped) return pst(sid(ped)).ds_escort == myId end,
-        run = function(ped) cb('ds_polizei:intEscort', sid(ped)) end },
+        run = function() cb('ds_polizei:intRelease') end },
     { name = 'carry', label = 'Tragen', icon = 'people-carry-box',
         show = function(ped) local st = pst(sid(ped)) return (st.ds_cuffed or isDown(ped)) and not st.ds_carry and not IsPedInAnyVehicle(ped, false) end,
         run = function(ped) cb('ds_polizei:intCarry', sid(ped), isDown(ped)) end },
     { name = 'uncarry', label = 'Absetzen', icon = 'person-arrow-down-to-line',
         show = function(ped) return pst(sid(ped)).ds_carry == myId end,
-        run = function(ped) cb('ds_polizei:intCarry', sid(ped)) end },
+        run = function() cb('ds_polizei:intRelease') end },
     { name = 'seat', label = 'Ins Fahrzeug setzen', icon = 'car-side',
         show = function(ped) local st = pst(sid(ped)) return (st.ds_cuffed or isDown(ped) or st.ds_escort == myId or st.ds_carry == myId) and not IsPedInAnyVehicle(ped, false)
             and nearestVehicle(GetEntityCoords(cache.ped), 6.0) ~= nil end,
@@ -108,9 +140,9 @@ local P = {
     { name = 'ticket', label = 'Bußgeld ausstellen', icon = 'file-invoice-dollar',
         show = function() return true end,
         run = function(ped)
-            local items, note = fineDialog('Bußgeld vor Ort')
+            local items, note, amounts = fineDialog('Bußgeld vor Ort')
             if not items then return end
-            cb('ds_polizei:intTicket', sid(ped), items, note)
+            cb('ds_polizei:intTicket', sid(ped), items, note, amounts)
         end },
     { name = 'fingerprint', label = 'Fingerabdruck nehmen', icon = 'fingerprint',
         show = function() return ForensikScan ~= nil and hasItem(Config.Items.fingerprintScanner) end,
@@ -149,11 +181,11 @@ local V = {
     { name = 'vticket', label = 'Strafzettel (an den Halter)', icon = 'receipt',
         show = function(veh) return GetPedInVehicleSeat(veh, -1) == 0 end,
         run = function(veh)
-            local items, note = fineDialog(('Strafzettel %s'):format(plate(veh)), I.parkingFine and { I.parkingFine } or nil)
+            local items, note, amounts = fineDialog(('Strafzettel %s'):format(plate(veh)), I.parkingFine and { I.parkingFine } or nil)
             if not items then return end
             if not progress('Strafzettel schreiben …', I.ticketTime or 4000, 'missheistdockssetup1clipboard@base', 'base') then return end
             ClearPedTasks(cache.ped)
-            cb('ds_polizei:intVehTicket', plate(veh), items, note)
+            cb('ds_polizei:intVehTicket', plate(veh), items, note, amounts)
         end },
     { name = 'vunlock', label = 'Fahrzeug öffnen', icon = 'key',
         show = function(veh) return GetVehicleDoorLockStatus(veh) >= 2 end,
@@ -197,6 +229,9 @@ local V = {
             end
         end },
 }
+
+-- Weitere Einträge aus anderen Teilen des Scripts (z. B. Streifen-Paket): IARegister('person'|'vehicle', { name, label, icon, show, run })
+function IARegister(kind, entry) table.insert(kind == 'vehicle' and V or P, entry) end
 
 ---------------------------------------------------------------------
 -- Menü öffnen (eigenes Auge)
@@ -432,6 +467,30 @@ RegisterNetEvent('ds_polizei:intCarrier', function(on)
 end)
 
 ---------------------------------------------------------------------
+-- Führen / Tragen beenden mit [X] (ab 5.1.2) – geht immer, auch wenn man die Person nicht anvisieren kann
+---------------------------------------------------------------------
+local lastRelease = 0
+local function myCaptive()
+    for _, id in ipairs(GetActivePlayers()) do
+        local s = GetPlayerServerId(id)
+        local st = pst(s)
+        if st.ds_escort == myId then return s, 'escort' end
+        if st.ds_carry == myId then return s, 'carry' end
+    end
+end
+Holding = false   -- wird vom Server gesetzt (ds_polizei:intHolding), falls die Person außer Sichtweite ist
+RegisterNetEvent('ds_polizei:intHolding', function(on) Holding = on == true end)
+function IsHoldingPerson() return Holding or myCaptive() ~= nil end
+
+RegisterCommand('ds_pol_loslassen', function()
+    if not IsHoldingPerson() then return end
+    lastRelease = GetGameTimer()
+    CreateThread(function() cb('ds_polizei:intRelease') end)
+end, false)
+RegisterKeyMapping('ds_pol_loslassen', 'Polizei: geführte/getragene Person loslassen', 'keyboard', I.releaseKey or 'X')
+local function justReleased() return IsHoldingPerson() or GetGameTimer() - lastRelease < 800 end
+
+---------------------------------------------------------------------
 -- Hände hoch (alle Spieler) – Voraussetzung fürs Durchsuchen ohne Handschellen
 ---------------------------------------------------------------------
 local HU = I.handsUp or {}
@@ -440,6 +499,7 @@ if HU.enabled ~= false then
     RegisterCommand('ds_handsup', function()
         local ped = cache.ped
         if cuffed or IsPedInAnyVehicle(ped, false) or IsEntityDead(ped) or IsNuiFocused() then return end
+        if not up and (I.releaseKey or 'X') == (HU.key or 'X') and justReleased() then return end   -- [X] hat gerade losgelassen
         up = not up
         if up then
             if not anim('missminuteman_1ig_2') then up = false return end

@@ -2,7 +2,7 @@
 -- Zustand über State Bags: Player(src).state.ds_cuffed / ds_escort / ds_carry (für alle Clients sichtbar)
 local I = Config.Interaction or {}
 if I.enabled == false then return end
-local inv = exports.ox_inventory
+local inv = OXI
 
 local Escorting, Carrying = {}, {}   -- [beamter] = ziel
 
@@ -32,6 +32,7 @@ end
 local function state(t) return Player(t).state end
 
 local function release(officerSrc)
+    if (Escorting[officerSrc] or Carrying[officerSrc]) and GetPlayerName(officerSrc) then TriggerClientEvent('ds_polizei:intHolding', officerSrc, false) end
     local t = Escorting[officerSrc]
     if t then Escorting[officerSrc] = nil if GetPlayerName(t) then state(t):set('ds_escort', false, true) end end
     t = Carrying[officerSrc]
@@ -51,6 +52,15 @@ AddEventHandler('playerDropped', function()
     local src = source
     release(src)
     freeTarget(src)
+end)
+
+-- Loslassen / Absetzen geht immer (auch außer Dienst oder ohne Sicht auf die Person) – [X] oder Menü
+DS.IntRelease = release
+lib.callback.register('ds_polizei:intRelease', function(src)
+    if Carrying[src] then release(src) return true, 'Abgesetzt.' end
+    if Escorting[src] then release(src) return true, 'Losgelassen.' end
+    TriggerClientEvent('ds_polizei:intHolding', src, false)
+    return false, 'Du führst oder trägst niemanden.'
 end)
 
 ---------------------------------------------------------------------
@@ -89,7 +99,8 @@ lib.callback.register('ds_polizei:intEscort', function(src, target, down)
     release(src)
     Escorting[src] = target
     state(target):set('ds_escort', src, true)
-    return true, 'Du führst die Person.', true
+    TriggerClientEvent('ds_polizei:intHolding', src, true)
+    return true, ('Du führst die Person – mit [%s] loslassen.'):format(I.releaseKey or 'X'), true
 end)
 
 lib.callback.register('ds_polizei:intCarry', function(src, target, down)
@@ -104,7 +115,8 @@ lib.callback.register('ds_polizei:intCarry', function(src, target, down)
     Carrying[src] = target
     state(target):set('ds_carry', src, true)
     TriggerClientEvent('ds_polizei:intCarrier', src, true)
-    return true, 'Du trägst die Person.', true
+    TriggerClientEvent('ds_polizei:intHolding', src, true)
+    return true, ('Du trägst die Person – mit [%s] absetzen.'):format(I.releaseKey or 'X'), true
 end)
 
 ---------------------------------------------------------------------
@@ -155,25 +167,17 @@ end)
 ---------------------------------------------------------------------
 -- Strafzettel / Bußgeld an eine Person
 ---------------------------------------------------------------------
-local fineIndex = {}
-for _, cat in ipairs(Config.Fines) do for _, item in ipairs(cat.items) do fineIndex[item.label] = item.amount end end
-
-local function fineFrom(items, note)
-    local total, labels = 0, {}
-    for _, label in ipairs(type(items) == 'table' and items or {}) do
-        local a = fineIndex[label]
-        if a then total = total + a labels[#labels + 1] = label end
-    end
-    note = DS.Clean(note or '', 200)
-    return total, table.concat(labels, ', ') .. (note ~= '' and (' – ' .. note) or ''), #labels
+-- Tatbestände aus Config.Fines und dem Gesetzbuch (server/gesetze.lua)
+local function fineFrom(items, note, amounts)
+    return DS.FineSum(items, amounts, note, 200)
 end
 
-lib.callback.register('ds_polizei:intTicket', function(src, target, items, note)
+lib.callback.register('ds_polizei:intTicket', function(src, target, items, note, amounts)
     local ctx, err = officer(src, 'trafficFines')
     if not ctx then return false, err end
     target, err = near(src, target, 4.0)
     if not target then return false, err end
-    local total, reason, n = fineFrom(items, note)
+    local total, reason, n = fineFrom(items, note, amounts)
     if n == 0 then return false, 'Kein Tatbestand ausgewählt.' end
     local identifier, name = DS.GetIdentifier(target), DS.GetName(target)
     local fineId, paid = DS.IssueFine(identifier, name, total, reason, ctx.name)
@@ -205,13 +209,13 @@ lib.callback.register('ds_polizei:intVehInfo', function(src, plate)
         notes = v.notizen, bolo = (v.fahndung or 0) > 0, warrants = v.haftbefehle or 0 }
 end)
 
-lib.callback.register('ds_polizei:intVehTicket', function(src, plate, items, note)
+lib.callback.register('ds_polizei:intVehTicket', function(src, plate, items, note, amounts)
     local ctx, err = officer(src, 'trafficFines')
     if not ctx then return false, err end
     plate = trimPlate(plate)
     local v = MySQL.single.await([[SELECT v.owner, u.firstname, u.lastname FROM owned_vehicles v LEFT JOIN users u ON u.identifier = v.owner WHERE TRIM(v.plate) = ? LIMIT 1]], { plate })
     if not v then return false, 'Das Kennzeichen ist nicht zugelassen – kein Halter für den Strafzettel.' end
-    local total, reason, n = fineFrom(items, note)
+    local total, reason, n = fineFrom(items, note, amounts)
     if n == 0 then return false, 'Kein Tatbestand ausgewählt.' end
     local name = ((v.firstname or '') .. ' ' .. (v.lastname or '')):gsub('^%s+', '')
     local fineId, paid, online = DS.IssueFine(v.owner, name, total, ('%s (Kennzeichen %s)'):format(reason, plate), ctx.name)

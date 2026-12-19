@@ -1,66 +1,30 @@
-# ds_polizei
+# ds_polizei – Polizei-System für Redwater County (RCPD)
 
-**Komplettes Polizei-System für FiveM (ESX Legacy)** – Desktop-MDT im Tablet, Leitstelle mit FMS-Status, Handfunkgerät,
-Spurensicherung mit Kriminaltechnischem Labor, Ermittlungen, Verkehrsüberwachung, Waffenkammer mit Seriennummern,
-eine ingame einstellbare Dienstgarage, Fahrzeugortung per GPS-Sender, persönliche Spinde, Justizvollzug mit Ausbruch, Wachen-TV, Interaktion mit [ALT] (Handschellen, Durchsuchen, Strafzettel …), Notruf per Sky Phone und ein Pulsmessgerät mit Vitalmonitor.
+Ab 4.6.0 auf **Redwater County Police Department (RCPD)** eingestellt: Name, Abzeichen `img/rcpd_abzeichen.svg`, Funkkanäle, Ausdrucke, Kennzeichen `RCPD 123`, Notruf `/911`. Das Anova-City-Abzeichen liegt weiter unter `img/acpd_abzeichen.svg`.
 
-**English · Deutsch · Polski** – every officer picks their own language in the MDT (default: English).
+Desktop-MDT im Tablet, eigene Leitstelle, Spurensicherung mit Labor (Fingerabdrücke, DNA, Ballistik, Lack, Schmauch), Blitzer & Laserpistole, Stempeluhr,
+Handfunkgerät mit FMS-Status und Live-Map. ESX + ox_inventory + pma-voice,
+angebunden an `ds_staatswirtschaft`.
 
-![Version](https://img.shields.io/badge/Version-5.1.0-2f7bff) ![ESX Legacy](https://img.shields.io/badge/Framework-ESX%20Legacy-1f2a3a) ![ox](https://img.shields.io/badge/ox__lib%20%7C%20ox__inventory%20%7C%20oxmysql-required-1f2a3a) ![Lizenz](https://img.shields.io/badge/Lizenz-GPL--3.0-1f9d61) ![Sprache](https://img.shields.io/badge/Sprache-English%20%7C%20Deutsch%20%7C%20Polski-555)
+Ab **5.1.1**: Austausch mit dem **Rettungsdienst** (ds_krankenhaus) – Einsätze gegenseitig anfordern.
 
-![Desktop](docs/screenshots/desktop.jpg)
+Ab **5.1.0**: Sprachen **English / Deutsch / Polski** (jeder Beamte wählt selbst), **Notruf per Sky Phone** mit ungefährem Bereich, **Pulsmessgerät** mit Vitalmonitor und neue Programm-Symbole – siehe [Neu in Version 5.1](#neu-in-version-51--sprachen-sky-phone-notruf-pulsmessgerät-neue-symbole).
 
-> **Kostenlos und frei verwendbar** unter der GPL-3.0 – ds_polizei wird nicht verkauft. Freie Verwendung geplant ab **15.12.2026**.
->
-> **Entstehung:** Dieses Script wurde hauptsächlich mit Hilfe einer KI erstellt. Idee, Vorgaben und Weiterentwicklung: **DiamondShadow**.
-
-Ausführliche Dokumentation mit Bildern: [`docs/ds_polizei_Dokumentation.pdf`](docs/ds_polizei_Dokumentation.pdf) · Alle Änderungen: [`CHANGELOG.md`](CHANGELOG.md)
-
----
-
-## Inhalt
-
-- [Funktionen](#funktionen)
-- [Bilder](#bilder)
-- [Voraussetzungen](#voraussetzungen)
-- [Installation](#installation)
-- [Items](#items)
-- [Was du anpassen musst](#was-du-anpassen-musst)
-- [Waffenkammer & Dienstgarage](#waffenkammer--dienstgarage)
-- [Fahrzeugortung, Spinde & Funk](#fahrzeugortung-spinde--funk)
-- [Kartenbild für die Live-Map](#kartenbild-für-die-live-map)
-- [Neu in Version 5.1](#neu-in-version-51--sprachen-sky-phone-notruf-pulsmessgerät-neue-symbole)
-- [Interaktion mit [ALT]](#interaktion-mit-alt-ab-470)
-- [Justizvollzug / Jail](#justizvollzug--jail-ab-450)
-- [Wachen-TV](#wachen-tv-ab-450)
-- [Für andere Scripte](#für-andere-scripte)
-- [FMS-Status](#fms-status)
-- [Performance](#performance)
-- [Geplant](#geplant)
-- [Lizenz](#lizenz)
-
----
-
-## Funktionen
+## Was drin ist
 
 | Teil | Kurz erklärt |
 |---|---|
 | **MDT-Tablet** | Item `mdt_tablet` oder **F6** / `/mdt`. Der Beamte hält ein Tablet-Prop in der Hand. Oberfläche wie ein Desktop mit Programmen, Fenstern, Taskleiste und Startmenü. |
 | **Leitstellen-PC** | An der Leitstelle in der Wache **E** drücken: der Desktop öffnet sich bildschirmfüllend mit der Leitstelle, ohne Tablet, mit Rechten zum Zuweisen. |
-| **Programme** | Leitstelle, Live-Map, Bodycam, Dienst-Chat, Personenauskunft, Fahrzeugabfrage, Waffenregister, Akten & Berichte, Haftbefehle & Fahndung, Bußgeldkatalog, Verkehrsüberwachung, Gewahrsamsbuch, Justizvollzug, Asservate & Labor, Ermittlungen, Waffenkammer, Fuhrpark, Personalverwaltung, Dienstzeiten, Schwarzes Brett, Statistik, Dateiablage, Notizblock, Einstellungen. |
+| **Programme** | Leitstelle, Live-Map, Personen, Fahrzeuge, Akten, Fahndung (Haftbefehle + Fahndungen), Bußgeld, Asservate, Dienstzeit, Einstellungen (Rufname, Hintergrund). |
 | **Leitstelle** | Einsätze mit Prio 1–3, Einheiten mit FMS-Status, Alarmieren, Übernehmen, Lagemeldungen, Navigation, Sprechaufforderung **J** bei Status 5, Textnachricht aufs Funkgerät. |
-| **Notruf 110** | Jeder Spieler: `/110 Text` (ohne Text öffnet sich ein Eingabefeld). Landet sofort in der Leitstelle. |
+| **Notruf 911** | Jeder Spieler: `/911 Text` (ohne Text öffnet sich ein Eingabefeld). Landet sofort in der Leitstelle. |
 | **Schüsse gemeldet** | Schießt ein Zivilist, ruft mit 60 % Chance ein „Anwohner“ an (pro Gebiet mit Abklingzeit). |
 | **Spurensicherung** | Jeder Schuss wirft eine Hülse aus, Verletzungen hinterlassen Blut. Mit **Taschenlampe ausrüsten + zielen** leuchten Spuren im Lichtkegel auf, **E** sichert sie in eine leere Beweistüte. |
 | **Labor** | Gefüllte Beweistüten im Labor abgeben. Nach der Auswertung (Hülse 5 Min., Blut 8 Min.) steht das Gutachten im MDT: Kaliber, Waffentyp, **Seriennummer und registrierter Besitzer** (aus ox_inventory) bzw. DNA-Treffer. Danach kann die Tüte abgeholt werden. |
 | **Asservatenkammer** | ox_inventory-Lager in der Wache. |
-| **Wachen-TV** | Ab 4.5.0: Fernseher in der Wache mit Lagebild (Einsätze, Einheiten, FMS), Fahndung, Dienstanweisungen, Justizvollzug und Wetter vom Server. Aufstellen mit `/pdtv`. |
-| **Justizvollzug (Jail)** | Ab 4.5.0: Haft im Bolingbroke Penitentiary. Einliefern über das MDT, am Ped oder mit `/jail`, Effekten einziehen und zurückgeben, Haftkleidung, Haftanzeige, Arbeit verkürzt die Haft, Haftbescheid und Entlassungsschein. Ab 4.6: Gefängnis-Zone, schwerer Ausbruch, Fluchtalarm mit Haftbefehl und 60 Sek. GPS-Fußfessel. |
-| **Sprachen** | Ab 5.1.0: English (Standard), Deutsch, Polski. Jeder Beamte wählt seine Sprache im MDT; Übersetzungen in `locales/*.json`. |
-| **Sky-Phone-Notruf** | Ab 5.1.0: Anruf bei der Polizei-Nummer in Sky Phone → Einsatz mit ungefährem Bereich (kein Live-Tracking), Beamte im Dienst automatisch erreichbar, Leitstellen-PC klingelt zuerst. |
-| **Pulsmessgerät** | Ab 5.1.0: Item `pulsoximeter` oder [ALT] → „Puls messen“. Vitalmonitor mit EKG, SpO₂, Blutdruck; erkennt Anstrengung, Schock, Bewusstlosigkeit, Tod. Nervöse Reaktion per [G] für Vernehmungen. |
-| **Interaktion mit [ALT]** | Ab 4.7.0: [ALT] halten, auf Person oder Fahrzeug schauen, Linksklick (oder ox_target). Handschellen, Führen, Tragen, ins Fahrzeug setzen, Durchsuchen, Bußgeld, Fingerabdruck, Schmauchspuren; am Fahrzeug Abfrage, Strafzettel an den Halter, öffnen, Kofferraum. Hände hoch mit **X**. |
-| **Stempeluhr** | **E** an der Stempeluhr: ein-/ausstempeln. Beim Ausstempeln Gehalt nach Rang und Minuten aus `society_police`, Lohnsteuer optional über ein Steuer-Script (siehe `Config.Economy`). |
+| **Justizvollzug (Jail)** | Ab 4.5.0: Haft im Bolingbroke Penitentiary. Einliefern über das MDT, am Ped oder mit `/jail`, Effekten einziehen und zurückgeben, Haftkleidung, Haftanzeige, Arbeit verkürzt die Haft, Fluchterkennung, Haftbescheid und Entlassungsschein. |
+| **Stempeluhr** | **E** an der Stempeluhr: ein-/ausstempeln. Beim Ausstempeln Gehalt nach Rang und Minuten aus `society_police`, Lohnsteuer geht über `ds_staatswirtschaft` in die Staatskasse. |
 | **Bodycam** | **F11** / `/bodycam`. Live-Zugriff der Leitstelle, Aufnahmen als Bildfolge (braucht screenshot-basic). |
 | **Funkgerät** | Item `polizeifunk` oder **F9** / `/funk`. Tasten **1–9 = Status**, **0 / roter NOT-Knopf = Notruf** (zweimal drücken hebt ihn auf), Pfeile = Kanal/Lautstärke, `*` Kanal direkt eingeben + `#`. Kanäle 1–10 sind nur im Dienst nutzbar. Weggesteckt zeigt eine kleine Anzeige Kanal und Status. |
 | **Live-Map** | Alle Beamten im Dienst mit Status-Farbe, Blickrichtung, Fahrzeug-Symbol und offene Einsätze. Kollegen erscheinen zusätzlich ingame auf der Minimap. |
@@ -71,199 +35,230 @@ Ausführliche Dokumentation mit Bildern: [`docs/ds_polizei_Dokumentation.pdf`](d
 | **Person / Fahrzeug vor mir** | Knopf in „Personen“ öffnet die Akte der Person direkt vor dir (Ausweiskontrolle, max. 3 m), Knopf in „Fahrzeuge“ fragt das nächste Fahrzeug ab. |
 | **Dienst-Chat** | Textchat für alle Beamten im Dienst, inklusive automatischer Meldungen des Kennzeichenscanners. |
 | **Lagebild** | Auf dem Desktop: offene Einsätze, freie Einheiten, Einheiten im Einsatz, neuester Einsatz und ausgelöste Notrufe. |
-| **Bußgelder** | Katalog in der `config.lua`. Wird direkt vom Bankkonto abgebucht und geht in die **Staatskasse** (mit Steuer-Script) bzw. aufs Polizeikonto. Nicht gedeckt oder offline: wird beim nächsten Login eingezogen. |
-| **Ermittlungen** | Zeugen mit realistischem Gedächtnis und Phantombild, Fährtenhund (K9) auf dem echten Laufweg des Täters, Funkzellenabfrage mit Genehmigung durch die Staatsanwaltschaft. |
-| **Weitere Spuren** | Fingerabdrücke an Fahrzeugen mit AFIS, Projektile, Lacksplitter bei Unfällen, Schmauchspuren – alle mit eigenem Gutachten im Labor. |
-| **Verkehrsüberwachung** | Mobile und feste Blitzer mit Blitzerfoto, Laserpistole (Lidar), Bußgeld an Fahrer oder Halter. |
-| **Desktop wie am PC** | Alle Programme als Symbole, Dock, Startmenü mit Suche, Rechtsklick-Menüs, zwei Designs, eigenes Logo und Hintergrund. |
-| **Dateiablage** | Ordner mit Dokumenten, Sicht- und Schreibrechte nach Dienstgrad – geprüft auf dem Server. |
-| **Verwaltung** | Personalverwaltung (einstellen, befördern, entlassen), Dienstzeiten, Schwarzes Brett, Statistik, Gewahrsamsbuch, Ausdrucke als Item. |
-| **Waffenkammer** | Dienstwaffen mit eigener Seriennummer, im MDT auf den Beamten eingetragen. |
-| **Dienstgarage** | Fahrzeuge, Garagen und Ausparkplätze ingame per `/pdgarage` einstellen, Fuhrpark im MDT. |
-| **Fahrzeugortung** | Jedes Spielerfahrzeug hat einen GPS-Sender – im MDT per Kennzeichen orten und kurz verfolgen. Täter können den Sender ausbauen. |
-| **Spinde** | Jeder Beamte hat sein eigenes Schließfach in der Wache. |
-| **Funk** | Läuft mit pma-voice, SaltyChat oder YaCA – wird automatisch erkannt. |
+| **Bußgelder** | Katalog in der `config.lua`. Wird direkt vom Bankkonto abgebucht und geht in die **Staatskasse**. Nicht gedeckt oder offline: wird beim nächsten Login eingezogen. |
 
-Die ausführliche Beschreibung jeder Funktion steht im [CHANGELOG](CHANGELOG.md) bei der Version, in der sie dazukam.
+## Neu in Version 2
 
-## Bilder
+**Design:** Das MDT hat eine neue dunkle Oberfläche („Nachtschicht“), beim ersten Öffnen eine kurze Startsequenz,
+ein Dock unten statt Desktop-Symbolen (laufende Programme mit Punkt, Dienst-Chat mit Zähler für ungelesene Nachrichten)
+und eine Programmübersicht mit Suche (Stern-Knopf). Oben leuchtet eine dünne Lagelicht-Leiste blau bei Prio-1-Einsätzen
+und rot bei einem Notruf eines Beamten. Unter Einstellungen gibt es zusätzlich das helle Design „Tagdienst“.
 
-| | |
-|---|---|
-| ![Waffenkammer](docs/screenshots/waffenkammer.jpg) **Waffenkammer** – Ausgabebuch mit Seriennummern | ![Waffenregister](docs/screenshots/waffenregister.jpg) **Waffenregister** – Dienstwaffen und Warnung bei verlorener Waffe |
-| ![Fuhrpark](docs/screenshots/fuhrpark.jpg) **Fuhrpark** – Dienstfahrzeuge im Einsatz | ![Live-Map](docs/screenshots/livemap.jpg) **Live-Map** – Einheiten, Einsätze, Blitzer (Kartenbild selbst einfügen) |
-| ![Labor](docs/screenshots/labor.jpg) **Labor** – Probeneingang, Auswertung, Gutachten | ![Fingerabdruck](docs/screenshots/fingerabdruck.jpg) **Gutachten** – Fingerabdruck mit AFIS-Vergleich |
-| ![Blitzer](docs/screenshots/blitzer.jpg) **Verkehrsüberwachung** – Blitzerfoto | ![Lidar](docs/screenshots/lidar.jpg) **Laserpistole** – Anzeige beim Messen |
-| ![Notruf per Sky Phone](docs/screenshots/leitstelle_telefon.jpg) **Notruf per Sky Phone** – Einsatz mit ungefährem Bereich (English) | ![Pulsmessgerät](docs/screenshots/pulsmessgeraet.jpg) **Pulsmessgerät** – Vitalmonitor mit EKG |
-| ![Sprachen](docs/screenshots/sprachen.jpg) **Sprachen** – English, Deutsch, Polski pro Beamtem | |
+**Bodycam**
+- Beamte schalten sie mit **F11** / `/bodycam` ein, beim Einstempeln geht sie automatisch an. Rechts am Bildschirm steht „BODYCAM REC“, und ein Auge zeigt, wenn die Leitstelle gerade zusieht.
+- **Live:** Im Programm „Bodycam“ sieht die Leitstelle alle aktiven Kameras. Ein Klick schaltet live auf die Brustkamera des Beamten – flüssig und mit Ton aus der Umgebung, weil das Bild direkt auf dem Rechner der Leitstelle berechnet wird. Pfeiltasten wechseln die Kamera, Esc beendet.
+- **Aufnahmen:** Es wird alle 2,5 Sekunden ein Bild gespeichert (Bildfolge ohne Ton, echte Videoaufnahme ist in FiveM nicht möglich). Schussabgaben werden automatisch markiert, mit `/bcmarke Text` setzt man eigene Markierungen. Im MDT lassen sich Aufnahmen mit Zeitleiste, Markern und 1×/4×/10× abspielen und in eine Akte übernehmen.
+- Für Aufnahmen muss **screenshot-basic** laufen. Ohne screenshot-basic funktioniert der Live-Zugriff trotzdem.
+- Die Bilder liegen im Ordner `bodycam/` der Resource und werden nach `Config.Bodycam.keepDays` Tagen gelöscht.
+- Live zusehen darf, wer am Leitstellen-PC sitzt oder mindestens den Rang `Config.Permissions.liveBodycam` hat.
 
-Alle Bilder mit Beispieldaten. Behördenname, Kürzel, Logo und Hintergrund stellst du in der `config.lua` ein.
+**Neue Programme**
+- **Waffenregister:** Seriennummer, Besitzer oder „registriert auf“ eingeben. Durchsucht die Inventare aller Personen und die Lager von ox_inventory und zeigt dazu Hülsen aus der Spurensicherung, die mit dieser Waffe verschossen wurden.
+- **Gewahrsamsbuch:** Zellenübersicht mit Belegung und Restzeit, Einliefern und Entlassen. Zellen stehen in `Config.Cells`. Es wird nur dokumentiert, kein Teleport. Für richtige Haft gibt es ab 4.5 den Justizvollzug (siehe unten).
+- **Personalverwaltung:** Alle Beamten mit Rufname, Dienstgrad, Dienstzeit der letzten 30 Tage und Status. Ab Rang `Config.Permissions.manageStaff`: einstellen, befördern/degradieren (höchstens bis unter den eigenen Rang) und entlassen – auch wenn die Person offline ist.
+- **Notizblock:** eigene Notizen, die auf dem Gerät des Beamten gespeichert bleiben.
 
-## Voraussetzungen
+## Neu in Version 2.1
 
-| Resource | | Hinweis |
-|---|---|---|
-| FiveM-Server | Pflicht | Aktuelles empfohlenes Artifact, **OneSync** aktiv |
-| [es_extended](https://github.com/esx-framework/esx_core) | Pflicht | ESX Legacy, mindestens 1.9 empfohlen |
-| [ox_lib](https://github.com/overextended/ox_lib) | Pflicht | Version 3.x |
-| [ox_inventory](https://github.com/overextended/ox_inventory) | Pflicht | Version 2.x |
-| [oxmysql](https://github.com/overextended/oxmysql) | Pflicht | Version 2.x |
-| Sprachsystem | Pflicht (eins davon) | [pma-voice](https://github.com/AvarianKnight/pma-voice), [SaltyChat](https://github.com/v10networkscom/saltychat-fivem) oder [YaCA](https://github.com/yaca-systems/fivem-yaca-typescript) – siehe `Config.Voice` |
-| screenshot-basic | optional | nur für Bodycam-**Aufnahmen** (Live-Zugriff geht ohne) |
-| ds_schluessel | optional | Schlüssel für ausgeparkte Dienstfahrzeuge |
-| LegacyFuel / ox_fuel | optional | voller Tank beim Ausparken |
-| LB-Phone | optional | Rufnummern für die Funkzellenabfrage (sonst `users.phone_number`) |
-| Steuer-/Staatskassen-Script | optional | z. B. ds_staatswirtschaft (Exports `AddStateMoney`, `ApplyTax`) |
+- **Wappen** von Kreis Mühlheim im Desktop, in der Startsequenz, auf dem Startknopf im Dock und auf allen Ausdrucken (`html/img/wappen.png`, eingestellt über `Config.OrgLogo`).
+- **Ausdrucke:** Bußgeldbescheide, Haftbefehle und Akten lassen sich drucken (Drucker-Knopf in Personen, Fahndung, Akten und im Bußgeldkatalog – dort wird der Bescheid beim Verhängen automatisch mitgedruckt). Der Ausdruck landet als Item `pol_dokument` im Inventar und kann übergeben werden. Jeder Spieler kann ihn per Rechtsklick → Benutzen lesen: Papier mit Wappen, Aktenzeichen, Einzelposten, Unterschrift und Dienststempel.
+- **Schwarzes Brett:** Die Leitung (ab `Config.Permissions.postBoard`) veröffentlicht Dienstanweisungen. Sie stehen auf dem Desktop, wichtige sind angeheftet und lösen eine Benachrichtigung aus, ungelesene zeigt das Dock als Zahl.
+- **Statistik:** Einsätze und Bußgelder pro Tag, Festnahmen, Asservate, offene Haftbefehle und meiste Dienstzeit der letzten 7 Tage.
+- **Beamter am Boden:** Geht ein Beamter im Dienst zu Boden, wird automatisch ein Prio-1-Einsatz „BEAMTER VERLETZT“ mit Standort angelegt, sein Status springt auf 0 (rotes Lagelicht) und der Dienst-Chat meldet es. Nach der Wiederbelebung geht der Status zurück.
 
-QBCore/Qbox werden nicht direkt unterstützt. Alles Framework-Spezifische steckt in `server/bridge.lua` und `client/bridge.lua` – dort lässt sich eine Anbindung ergänzen.
-
-## Installation
-
-1. Repository herunterladen (**Code → Download ZIP**) oder klonen.
-2. Den Ordner nach `resources/` legen und **in `ds_polizei` umbenennen** (bei GitHub-Downloads heißt er sonst z. B. `ds_polizei-main`). Der Name ist wichtig, weil die Item-Exports darauf verweisen.
-3. In die `server.cfg` **nach** `oxmysql`, `ox_lib`, `es_extended`, `ox_inventory` und deinem Sprachsystem (pma-voice / saltychat / yaca-voice, ggf. Steuer-Script):
-   ```
-   ensure ds_polizei
-   ```
-4. Items eintragen (siehe [Items](#items)).
-5. Server starten. Die Datenbanktabellen legt das Script beim ersten Start selbst an (`sql/install.sql` nur, wenn du es lieber von Hand machst).
-6. In der `config.lua` Behörde, Job-Namen, Ränge und Koordinaten einstellen. Dienstfahrzeuge ingame mit `/pdgarage` anlegen.
-
-## Items
-
-In `ox_inventory/data/items.lua` eintragen:
-
+Neues Item für `ox_inventory/data/items.lua`:
 ```lua
-['mdt_tablet'] = {
-    label = 'MDT-Tablet', weight = 800, stack = false, close = true,
-    description = 'Dienst-Tablet der Polizei',
-    client = { export = 'ds_polizei.useTablet' },
-},
-['polizeifunk'] = {
-    label = 'Funkgerät', weight = 400, stack = false, close = true,
-    description = 'Digitales Handfunkgerät (BOS)',
-    client = { export = 'ds_polizei.useRadio' },
-},
 ['pol_dokument'] = {
     label = 'Dokument', weight = 10, stack = false, close = true,
     description = 'Amtliches Schreiben der Polizei',
     client = { export = 'ds_polizei.useDocument' },
 },
-['beweistuete'] = {
-    label = 'Beweistüte (leer)', weight = 20, stack = true, close = true,
-    description = 'Zum Sichern von Spuren',
-},
-['beweistuete_voll'] = {
-    label = 'Beweistüte', weight = 50, stack = false, close = true,
-    description = 'Gesichertes Asservat',
-},
--- ab Version 4.1
-['fingerabdruckset'] = {
-    label = 'Daktyloskopie-Koffer', weight = 900, stack = false, close = true,
-    description = 'Rußpulver, Pinsel und Folien zum Sichern von Fingerabdrücken',
-    client = { export = 'ds_polizei.useFingerprintKit' },
-},
-['fingerabdruckscanner'] = {
-    label = 'Fingerabdruckscanner', weight = 300, stack = false, close = true,
-    description = 'Mobiler AFIS-Scanner',
-    client = { export = 'ds_polizei.useFingerprintScanner' },
-},
-['schmauchtest'] = {
-    label = 'Schmauchspuren-Set', weight = 50, stack = true, close = true,
-    description = 'Klebestempel für einen Abrieb von den Händen',
-    client = { export = 'ds_polizei.useGsrKit' },
-},
-['mobiler_blitzer'] = {
-    label = 'Mobiler Blitzer', weight = 6000, stack = false, close = true,
-    description = 'Radarmessgerät mit Stativ',
-    client = { export = 'ds_polizei.useMobileRadar' },
-},
-['laserpistole'] = {
-    label = 'Laserpistole', weight = 700, stack = false, close = true,
-    description = 'Lidar-Geschwindigkeitsmesser',
-    client = { export = 'ds_polizei.useLidar' },
-},
--- ab Version 4.4
-['gps_sender'] = {
-    label = 'GPS-Sender', weight = 150, stack = true, close = true,
-    description = 'Ortungssender für Fahrzeuge',
-    client = { export = 'ds_polizei.useGpsSender' },
-},
 ```
 
-Bilder (optional) als `<itemname>.png` nach `ox_inventory/web/images/`. Die Item-Namen lassen sich in `Config.Items` ändern.
+## Ermittlungs-Paket (Version 3)
 
-| Item | So kommt es ins Spiel |
-|---|---|
-| `beweistuete_voll` | entsteht automatisch beim Sichern einer Spur |
-| `pol_dokument` | entsteht beim Drucken im MDT |
-| `gps_sender` | entsteht beim Ausbauen aus einem Fahrzeug (`/gpsausbauen`); zum Wiedereinbauen benutzen |
-| alle anderen | Polizei-Shop **oder direkt an der Waffenkammer** über `Config.Armory.equipment`, z. B. `{ name = 'mdt_tablet', label = 'MDT-Tablet', count = 1 }` |
-| Waffen, Munition, Taschenlampe | normale ox_inventory-Items (`WEAPON_COMBATPISTOL`, `ammo-9`, `WEAPON_FLASHLIGHT` …), Ausgabe an der Waffenkammer |
+Einstellungen in `config_ermittlung.lua`. Alles läuft über das neue MDT-Programm **Ermittlungen**.
 
-## Was du anpassen musst
+### Zeugen & Phantombild
+- Schießt ein Zivilist, entsteht ein **Tatort**. Dabei merkt sich der Server das Aussehen des Täters (Kleidung, Maske, Kopfbedeckung, Haare), sein Fahrzeug (Modell, Farbe, Kennzeichen), die Waffe und nach 25 Sekunden die Fluchtrichtung.
+- Am Tatort stehen 0–3 **Zeugen** (nachts weniger). Sie erscheinen, sobald ein Beamter in die Nähe kommt, und sind für Polizisten gelb auf der Karte markiert. Mit **E** befragen.
+- Wie gut sich ein Zeuge erinnert, hängt von seiner **Entfernung** zum Geschehen, der **Tageszeit** (dunkel = schlechter) und der **Zeit seit der Tat** ab (nach 60 Minuten nur noch halb so gut). Etwa jeder siebte Zeuge **irrt sich** in einem Detail (falsche Farbe, falsches Modell), manche wollen gar nichts sagen. Unbefragte Zeugen gehen nach 45 Minuten nach Hause.
+- Die Aussagen landen automatisch im MDT. Dort steht zusammengefasst, was über den Täter bekannt ist, und man kann alles mit einem Klick in eine Akte übernehmen.
+- **Phantombild:** Der Täter wird im Gegenüberstellungsraum unter dem Mission Row PD nachgestellt – mit genau den Kleidungsteilen, an die sich mindestens ein Zeuge erinnert. Alles andere bleibt neutral. Drehen mit ← →, Esc schließt.
+- Andere Scripte können Taten melden: `exports.ds_polizei:ReportCrime(source, 'Raubüberfall')` (serverseitig, z. B. bei Ladenüberfällen).
 
-- **Koordinaten** in der `config.lua` (Stempeluhr, Leitstellen-PC, Labor, Asservatenkammer) sind Beispielwerte für Mission Row.
-  Ingame hinstellen und als Admin `/pol_coords` eingeben – die Position landet in der Zwischenablage.
-- **ESX-Gehalt:** Wenn das Gehalt über die Stempeluhr laufen soll (`Config.Duty.paySalary = true`), setze das normale Job-Gehalt der Polizei in der Datenbank (`job_grades.salary`) auf 0, sonst wird doppelt bezahlt.
-- **Rufnamen:** jeder Beamte stellt seinen im MDT unter Einstellungen ein (z. B. „ADAM-12“).
-- **Ränge** für Löschen, Leitstellen-Rechte und Dienstzeit-Übersicht unter `Config.Permissions`.
-- **Waffenkammer und Dienstgarage** stehen in der Mission Row. Andere Wache? Koordinaten in `Config.Armory.locations` und `Config.Garage.locations` ändern bzw. Garagen ingame mit `/pdgarage` anlegen.
-- Nutzt ihr noch die Waffenkammer/Garage aus `esx_policejob`, diese abschalten – sonst gibt es beides doppelt.
+### Fährtenhund
+- Der Server zeichnet die Laufwege aller Spieler der letzten 25 Minuten auf (nur Position, alle 3 Sekunden).
+- Hundeführer öffnen mit **F3** / `/k9` das Hundemenü: Hund rufen, Fuß, Sitz, **Fährte am Tatort aufnehmen**, **nach Drogen suchen**, wegschicken.
+- Am Tatort nimmt der Hund die Witterung auf und läuft den **echten Weg** des Täters ab. Die Spur endet, wo der Täter in ein Fahrzeug gestiegen ist, im Wasser oder bei großen Sprüngen. Ist der Täter noch zu Fuß in der Nähe, führt der Hund direkt zu ihm und bellt ihn an.
+- Eine Spur ist 20 Minuten frisch, **Regen** verkürzt das um bis zu 60 %. Läuft der Hundeführer zu weit weg, wartet der Hund.
+- Drogensuche: Der Hund schnüffelt an der nächsten Person bzw. an Kofferraum und Handschuhfach des nächsten Fahrzeugs und zeigt an, wenn eines der Items aus `drugItems` dabei ist.
+- Das Hundemodell ist ein Schäferhund (`a_c_shepherd`). Der Hund steigt mit ins Fahrzeug.
 
-## Waffenkammer & Dienstgarage
+### Funkzellenabfrage
+- Alle 30 Sekunden wird festgehalten, in welcher Funkzelle (350 × 350 m) jedes Handy eingebucht ist. Wer **kein Handy-Item** dabei hat, wird nicht erfasst.
+- Im MDT stellt die Polizei einen **Antrag**: Tatort oder eigene Position, Zeitraum (bis 60 Minuten) und Begründung.
+- Die **Staatsanwaltschaft** wird benachrichtigt und entscheidet mit `/antraege`. Welche Jobs das dürfen, steht in `approvers`. Ab Rang `policeApproveGrade` darf die Polizei im Eilfall selbst genehmigen.
+- Das Ergebnis zeigt alle Rufnummern im Umkreis mit Ein- und Ausbuchzeit. Taucht eine Nummer auch bei einer anderen Abfrage auf, wird sie rot markiert. Über **Bestandsdaten** sieht man den Inhaber (nur bei genehmigten Abfragen).
+- Rufnummern kommen von LB-Phone (`GetEquippedPhoneNumber`), sonst aus `users.phone_number`. Anpassbar in `Config.Ermittlung.GetPhoneNumber`.
 
-**Waffenkammer** (`Config.Armory`) – Marker an der Wache, **E** öffnet das Menü (nur im Dienst):
-- Jede Dienstwaffe bekommt eine eigene Seriennummer, z. B. `PD-26-00042`, und ist auf den Beamten eingetragen („Dienstwaffe PD – ausgegeben an A-12 Max Muster“).
-- Rückgabe einzeln oder alle; fehlt eine Waffe, wird sie als **verloren** gemeldet. Taucht sie später bei jemandem auf, warnt das Waffenregister.
-- Ausrüstung ohne Seriennummer (Munition, Schlagstock, Taschenlampe, eigene Items) wird bis zur Sollmenge aufgefüllt.
-- MDT-Programm **Waffenkammer**: Ausgabebuch mit Suche. Umbuchen ab Rang `manageArmory`.
+## Neu in Version 4 (Anova City)
 
-**Dienstgarage** (`Config.Garage`) – Marker + **E** zum Ausparken, mit dem Fahrzeug zurück an die Garage + **E** zum Einparken:
-- **`/pdgarage`** (ESX-Gruppen `admin`/`superadmin`) öffnet die Einstellungen: Fahrzeuge mit **Spawnname**, Anzeigename, Mindestrang, Livery, Extras und Garage; Garagen und Ausparkplätze dort anlegen, wo man steht; ausgeparkte Fahrzeuge einziehen. Alles landet in der Datenbank, kein Neustart nötig.
-- Kennzeichen automatisch (`PD 123`), voller Tank, Schlüssel über ds_schluessel (falls installiert).
-- MDT-Programm **Fuhrpark** zeigt, wer welches Fahrzeug seit wann hat. Die **Fahrzeugabfrage** erkennt Dienstfahrzeuge.
+**Anova City Police Department**
+- Name, Funkkanäle (ACPD Leitstelle, Streife, Detectives, SWAT …) und Ausdrucke laufen auf „Anova City Police Department“.
+- Eigenes **ACPD-Abzeichen** (`html/img/acpd_abzeichen.svg`) in Startsequenz, Dock, Gutachten und Ausdrucken. Das alte Wappen liegt weiter unter `img/wappen.png` und lässt sich über `Config.OrgLogo` zurückstellen.
+- **Hintergrundbild:** Das Dienstbild (`html/img/hintergrund.jpg`) ist Standard-Hintergrund des Desktops (`Config.MDT.wallpaper`). Jeder Beamte kann unter Einstellungen auf Polizeiblau, Silber oder Schwarz wechseln.
 
-## Fahrzeugortung, Spinde & Funk
+**Desktop wie am PC**
+- Alle Programme und die Ordner der Dateiablage liegen als **Symbole auf dem Desktop**. Doppelklick öffnet, Symbole lassen sich frei verschieben (rasten im Raster ein, Positionen bleiben gespeichert).
+- **Rechtsklick auf ein Symbol:** Öffnen, im Dock anheften/lösen, vom Desktop entfernen. Bei Ordnern zusätzlich „Neues Dokument“ und – für die Führung – Rechte ändern oder löschen.
+- **Rechtsklick auf den Desktop:** Neuer Ordner (Führung), Symbole automatisch anordnen, ausgeblendete Programme wieder zeigen, Hintergrund ändern.
+- Das **Dock** zeigt jetzt nur angeheftete und gerade geöffnete Programme. Uhr, Lagebild und Schwarzes Brett stehen rechts in einer Spalte.
 
-**Fahrzeugortung** (`Config.GPS`) – jedes Fahrzeug aus `owned_vehicles` hat ab Werk einen GPS-Sender:
-- MDT → **Fahrzeugabfrage** → **„Fahrzeug orten“**: blinkender Punkt auf der Karte, Wegpunkt, 2 Minuten Verfolgung (alle 5 s), Straße und Tempo im MDT. Jede Ortung wird protokolliert.
-- Kein Signal, wenn das Fahrzeug abgestellt ist oder der Sender ausgebaut wurde.
-- **`/gpsausbauen`** am Fahrzeug baut den Sender aus (optional nur mit Werkzeug, `removeTool`). Mit dem Item **`gps_sender`** wird er wieder eingebaut. `/gpsende` blendet die Ortung aus.
-- Recht: `Config.Permissions.vehicleTrack`.
+**Dateiablage mit schreibgeschützten Ordnern** (Programm „Dateiablage“)
+- Ordner mit Textdokumenten, z. B. Dienstvorschriften, Funkcodes, Vorlagen, Ablage, Führungsebene (werden beim ersten Start mit Inhalt angelegt, siehe `Config.Files`).
+- Jeder Ordner hat zwei Rechte nach Dienstgrad:
+  - **Sichtbar ab** – darunter ist der Ordner gar nicht zu sehen
+  - **Beschreibbar ab** – darunter ist er **schreibgeschützt**: lesen ja, ändern/anlegen/löschen nein. Auf dem Symbol erscheint ein gelbes Schloss.
+- Die Rechte werden **auf dem Server** geprüft, nicht nur in der Oberfläche.
+- Ordner anlegen, umbenennen, Farbe/Symbol und Rechte ändern oder löschen darf, wer mindestens `Config.Permissions.manageFiles` hat (Standard: Rang 4). Niemand kann einen Ordner über seinem eigenen Rang verstecken oder Ordner verwalten, die er selbst nicht sehen darf.
+- Bei jedem Dokument steht, wer es angelegt und zuletzt geändert hat.
 
-**Spinde** (`Config.Lockers`) – jeder Beamte hat sein eigenes ox_inventory-Lager (pro Charakter). Marker + **E** in der Wache.
+**Forensik**
+- Am Labor öffnet sich statt des Menüs das **Laborterminal** der Kriminaltechnik: Probeneingang (Beweistüten im Inventar mit Fundort und Sicherung), laufende Auswertungen mit Fortschrittsbalken und Restzeit, fertige Gutachten zum Lesen und Abholen.
+- **Gutachten als Dokument:** Kopf mit Abzeichen, Gutachten-Nummer, Sachverständige(r), Untersuchungsauftrag, Methode, Befund, Ergebnis, Unterschrift und Siegel.
+  - **DNA:** Elektropherogramm mit 12 STR-Systemen und Allel-Tabelle. Dieselbe Person ergibt immer dasselbe Profil, verunreinigte Spuren haben Lücken.
+  - **Ballistik:** Vergleichsmikroskop-Bild der Hülsenboden-Spuren – bei einem Treffer setzen sich die Riefen über die Trennlinie fort.
+- Dasselbe Gutachten steht auch im MDT unter „Asservate & Labor“.
+- Gutachten, die vor dem Update erstellt wurden, werden weiterhin angezeigt (ohne Diagramm).
 
-**Funk** (`Config.Voice`) – `system = 'auto'` erkennt SaltyChat, YaCA oder pma-voice. Polizeikanäle bleiben geschützt:
-pma-voice per Kanalprüfung, YaCA über gesicherte Frequenzen (Freigabe beim Einstempeln), SaltyChat entzieht die Kanäle beim Ausstempeln.
-Mit `channelFormat` lassen sich Kanalnamen/Frequenzen an euer System anpassen.
+## Neu in Version 4.1 – Fingerabdrücke, weitere Spuren, Blitzer, neue Live-Map
 
-**Bodycam** – schaltet der Beamte selbst ein: **F11** oder Knopf in der MDT-Taskleiste. Automatisch beim Einstempeln nur mit `Config.Bodycam.autoOnDuty = true`.
+**Live-Map mit GTA-V-Karte**
+- Die Satellitenkarte liegt als `html/img/map.jpg` bei und ist **fertig eingemessen** (`Config.LiveMap.bounds`). Eine höher aufgelöste Version derselben Karte kannst du einfach drüberkopieren – die Werte passen weiter.
+- Oben links lassen sich die Ebenen **Einheiten**, **Einsätze** und **Blitzer** einzeln ein- und ausblenden (bleibt gespeichert). Blitzer erscheinen als Tempo-Schild, ein Klick öffnet die Anlage in der Verkehrsüberwachung.
 
-**Leitstellen-PC** – öffnet in Tablet-Größe; bildschirmfüllend mit `Config.Dispatch.consoleFullscreen = true`.
+**Fingerabdrücke an Fahrzeugen**
+- Wer ein Fahrzeug **ohne Handschuhe** anfasst, hinterlässt Abdrücke: Türgriff beim Einsteigen (je nach Tür), **Lenkrad** beim Losfahren, **Kofferraumdeckel** beim Öffnen.
+- **Mit Handschuhen** entsteht nur eine Handschuhspur – im Labor gibt es dann keine Person, aber den Hinweis „Täter trug Handschuhe“ (abschaltbar: `gloveMarks`).
+- Fasst jemand dieselbe Stelle an, werden ältere Abdrücke dort **verwischt** (`overlayLoss`). Abdrücke halten `lifetime` Minuten.
+- Ob jemand Handschuhe trägt, entscheidet das Arm-Modell der Figur (`Config.BareHands`). Habt ihr eigene Kleidungspakete, zeigt **`/handschuhcheck`** die Nummer an – einfach in die Liste eintragen. Die Prüfung läuft auf dem Server.
+- **Daktyloskopie-Koffer** (`fingerabdruckset`) am Fahrzeug benutzen → Rußpulver → Liste der sichtbaren Abdrücke (Stelle, Qualität, Alter) → einen auswählen und mit einer **leeren Beweistüte** abziehen.
+- Labor: **Daktyloskopisches Gutachten** mit Grundmuster (Schleife, Wirbel, Bogen – dieselbe Person hat immer dasselbe Muster), Minutien und Bild Tatortspur ↔ AFIS-Vergleich. Treffer gibt es ab 12 Minutien und nur, wenn die Person im **AFIS** ist.
+- **AFIS:** Mit `afis = 'registered'` (Standard) kennt die Datenbank nur Personen, die mit dem **Fingerabdruckscanner** (`fingerabdruckscanner`) erfasst wurden – wie eine ED-Behandlung. Mit `'all'` ist jeder Bürger bekannt. In der Personenauskunft steht, ob und seit wann jemand erfasst ist.
+- Der Scanner zeigt sofort Name, Geburtsdatum, offene Haftbefehle und unbezahlte Bußgelder.
 
-## Kartenbild für die Live-Map
+**Weitere Spuren**
+- **Projektile:** Jeder Schuss hinterlässt zusätzlich zur Hülse ein Geschoss am Einschlagpunkt (auch in Wänden). Gleicher Waffen-Abgleich wie Hülsen – der Ballistik-Abgleich verbindet jetzt Hülsen **und** Kugeln.
+- **Lacksplitter:** Bei Unfällen (ab `minSpeed`, `minDamage`) bleiben Splitter in der Fahrzeugfarbe liegen. Das Labor bestimmt Modell und Kennzeichen und nennt den **Halter** (Unfallflucht!). Gutachten mit Querschliff der Lackschichten.
+- **Schmauchspuren:** Nach dem Schießen hat man `duration` Minuten Rückstände an den Händen, **Schwimmen wäscht sie ab**. Mit dem **Schmauchspuren-Set** (`schmauchtest`, wird verbraucht) einen Abrieb von der nächsten Person nehmen → Labor → REM/EDX-Spektrum mit Blei-, Barium- und Antimon-Peaks, positiv/negativ und grobem Zeitraum.
+- Alle neuen Spuren gibt es als 3D-Objekt und im Tatort-3D.
 
-Die Live-Map lädt die Karte als **Kacheln** wie Google Maps: Es wird nur der sichtbare Ausschnitt in der passenden
-Auflösung geladen. Das spart Speicher und bleibt beim Reinzoomen so scharf, wie das Ausgangsbild es hergibt.
+**Verkehrsüberwachung** (neues Programm)
+- **Mobile Blitzer** (`mobiler_blitzer`): Item benutzen → Geisterbild vor dir mit **Messkegel**, mit ← → / Mausrad ausrichten (misst in Pfeilrichtung), E → Bezeichnung und Tempolimit wählen → aufbauen. Bleibt auch über Neustarts stehen. Max. `maxPerOfficer` pro Beamter.
+- **Feste Anlagen** in `Config.Radar.fixed` – Position mit **`/blitzerpos`** holen (in Messrichtung schauen).
+- Beamte im Dienst können an jedem Blitzer **E** drücken: letzte Messungen, Tempolimit ändern, ein/aus, abbauen (Item zurück).
+- Geblitzt wird, wer schneller als Limit + `tolerance` fährt. Einsatzfahrzeuge mit Blaulicht, Boote, Flugzeuge, Fahrräder nicht. Für alle in der Nähe gibt es einen **Blitz**, der Fahrer bekommt einen weißen Blitz auf den Bildschirm. Der Server prüft Position, Fahrer und Geschwindigkeit nach.
+- `autoFine = true`: Bußgeld geht sofort raus (an den Fahrer bzw. mit `identifyDriver = false` an den Halter). Tatbestand nach Überschreitung aus `Config.Radar.fines`, Beträge aus dem Bußgeldkatalog. Mit `false` landen die Messungen zur Prüfung im MDT.
+- **Laserpistole** (`laserpistole`): Item benutzen, **Rechtsklick zielen** – Display mit Geschwindigkeit, Entfernung, Kennzeichen und Limit (Mausrad), **E speichert** die Messung, Backspace legt sie weg.
+- Im MDT: Kennzahlen der letzten 24 h, **Blitzerfoto** mit Kennzeichen und Datenleiste, Fahrer/Halter mit Link, Bußgeld an Fahrer oder Halter oder einstellen (mit Grund). Reiter „Anlagen“: alle Blitzer mit Messungen, auf der Karte zeigen, ein-/ausschalten, mobile Blitzer aus der Ferne einziehen.
 
-Ein GTA-Kartenbild ist nicht dabei (Rockstar-Material). **Wie scharf es wird, hängt nur von deinem Bild ab:**
+**Neue Rechte** (`Config.Permissions`): `manageRadar` (feste Anlagen schalten, fremde Blitzer abbauen/einziehen), `trafficFines` (Messungen bearbeiten).
 
-1. Ein großes GTA-V-Kartenbild besorgen (Satellit oder Atlas, **8192 × 8192 px**, die verbreitete quadratische GTA-V-Kachelkarte –
-   dann passen die voreingestellten `bounds` ohne Kalibrieren).
-2. `tools/karte_kacheln.html` im Browser öffnen (Doppelklick), Bild auswählen, „Kacheln erstellen“.
-3. Aus der heruntergeladenen `map_kacheln.zip` den Ordner `map` nach `html/img/` kopieren (alten `map`-Ordner ersetzen).
-4. Ressource neu starten. Bei einem anderen Kartenausschnitt einmal mit dem Lineal-Knopf kalibrieren.
+**Neue Items** – siehe Installation, Schritt 4.
 
-Ohne `html/img/map/` (oder mit `tiles = false` in `Config.LiveMap`) nutzt die Live-Map wie früher das einzelne Bild
-`html/img/map.jpg`. Reinzoomen ist auf die Auflösung der Karte begrenzt, damit man nicht in Pixelmatsch landet.
+**Oberfläche:** feinere Fensterleisten, Tabellen mit festem Kopf, Tabs mit Symbolen, sanftere Buttons, neue Einstiegsseite in „Asservate & Labor“.
 
-Ohne jedes Kartenbild zeigt die Live-Map ein Raster – Positionen funktionieren trotzdem.
+## Neu in Version 4.3 – Waffenkammer und Dienstgarage
+
+### Waffenkammer (Dienstwaffen mit Seriennummer)
+- An der **Waffenkammer** der Wache (`Config.Armory.locations`, Marker + **E**) holt sich ein Beamter im Dienst seine
+  Dienstwaffen: Taser, Dienstpistole, Schrotflinte, Karabiner – jeweils ab einem einstellbaren Rang.
+- **Jede ausgegebene Waffe bekommt eine eigene Seriennummer** (z. B. `PD-26-00042`) und ist auf den Beamten eingetragen:
+  im Inventar steht „Dienstwaffe ACPD – ausgegeben an A-12 Max Muster“, im MDT ebenso.
+- **Rückgabe** an der Waffenkammer (einzeln oder alle). Fehlt eine Waffe, kann sie als **verloren** gemeldet werden.
+- **Ausrüstung** ohne Seriennummer (Munition, Schlagstock, Taschenlampe) wird bis zur eingestellten Menge aufgefüllt.
+- **MDT → Waffenkammer:** Ausgabebuch mit allen Dienstwaffen (ausgegeben / verloren / zurück), Suche nach Seriennummer,
+  Beamtem oder Rufname. Ab Rang `manageArmory` kann man Waffen zurück- oder als verloren buchen.
+- **MDT → Waffenregister:** Bei einer Abfrage erscheinen Dienstwaffen mit dem Vermerk „Dienstwaffe – ausgegeben an …“.
+  Taucht eine als verloren gemeldete Dienstwaffe bei jemandem auf, gibt es eine rote Warnung.
+
+### Dienstgarage (ingame einstellbar)
+- An der Dienstgarage (Marker + **E**) parkt ein Beamter im Dienst ein Fahrzeug aus – passend zu seinem Rang.
+  Kennzeichen automatisch (`ACPD 123`), Lackierung und Extras nach Einstellung, voller Tank, Schlüssel über
+  ds_schluessel (falls installiert). Einparken: mit dem Fahrzeug an die Garage fahren → **E**.
+- **`/pdgarage`** (Admins, optional ab einem Polizei-Rang) öffnet die Einstellungen:
+  - **Fahrzeuge:** hinzufügen mit **Spawnname**, Anzeigename, Mindestrang, Lackierung (Livery), Extras und für welche
+    Garage. Der Spawnname wird sofort geprüft – gibt es das Modell nicht (nicht gestreamt), kommt eine Meldung.
+    Bearbeiten, sortieren, entfernen.
+  - **Garagen:** neue Garage dort anlegen, wo man steht; **Ausparkplätze** hinzufügen (hinstellen oder mit einem Fahrzeug
+    hinfahren – die Blickrichtung ist die Ausfahrtrichtung), anzeigen, löschen, umbenennen.
+  - **Ausgeparkte Fahrzeuge** ansehen und einziehen.
+  Alles wird in der Datenbank gespeichert – kein Neustart nötig. Die Garage aus `Config.Garage.locations` und die
+  Startfahrzeuge aus `Config.Garage.defaultVehicles` sind beim ersten Start schon da.
+- **MDT → Fuhrpark:** Welche Dienstfahrzeuge gerade draußen sind, wer sie ausgeparkt hat und seit wann.
+  Ab Rang `manageFleet` kann man sie einziehen.
+- **MDT → Fahrzeugabfrage:** Ein Dienstkennzeichen zeigt „Dienstfahrzeug – ausgeparkt von A-12 … um 15:26“.
+
+Die Tabellen legt das Script beim Start selbst an (stehen auch in `sql/install.sql`). Die Waffen und Munition sind die
+normalen ox_inventory-Items (`WEAPON_COMBATPISTOL`, `ammo-9` …) – nichts extra eintragen.
+
+## Neu in Version 5.4 – Streifen-Paket (10 neue Funktionen)
+
+Alle Einstellungen stehen in **`config_streife.lua`**. Jede Funktion hat `enabled = true/false` – wenn ein anderes Script (z. B. Pluto Police) etwas schon kann, einfach abschalten. Neues MDT-Programm **„Streifendienst“** (Verwahrung, Punkte, Fahndungsplakate, Akademie). Neue Items: `alkoholtester`, `drogentest`, `nagelband` (liegen auch in der Waffenkammer unter Ausrüstung).
+
+### 🚔 Streife & Verkehr
+- **Atemalkohol- und Drogenschnelltest** – [ALT] an der Person. Die Person wird gefragt und kann ablehnen (gefesselte Personen nicht). Die Werte kommen aus dem Labor von `ds_krankenhaus` (was die Person wirklich getrunken/konsumiert hat): Promille mit Grenzwert, beim Schnelltest THC, Kokain, Meth, Opiate, MDMA, Benzodiazepine. Ergebnis per Knopf in die Personenakte. Der Drogentest wird verbraucht.
+- **Nagelband** – Item benutzen → wird vor dir ausgelegt. Wer drüberfährt, verliert die Reifen, die das Band berühren. [E] daneben sammelt es wieder ein. Max. 2 pro Beamter, verschwindet nach 10 Min. von selbst.
+- **Absperrungen** – `/absperren` → Pylonen, Baken, Gitter, Polizei-Barrieren, Blinklicht, Scheinwerfer, Unfall-Schild. Vorschau vor dir, Mausrad/Pfeile drehen, [E] aufstellen (mehrmals hintereinander), [⌫] fertig. KI-Verkehr fährt im Umkreis langsam. [E] an einer Absperrung baut sie ab.
+- **Punkte-System** – Jedes Bußgeld (MDT, [ALT], Blitzer, Laser) wird mit den Regeln verglichen: Alkohol/Drogen 3, Rotlicht 2, ohne Fahrerlaubnis 3, zu schnell je nach Überschreitung 1–3 … Ab **8 Punkten** wird der Führerschein entzogen (ESX-Lizenzen `drive`, `drive_bike`, `drive_truck`), mit Vermerk in der Akte. Punkte verfallen nach 30 Tagen. Im MDT: Punktestand je Person, Punkte von Hand eintragen/abziehen.
+
+### 🚗 Fahrzeuge
+- **Sicherstellen / Verwahrung** – [ALT] am Fahrzeug → Grund und Gebühr → Abschleppdienst. Der Besitzer bekommt eine Nachricht und holt das Fahrzeug an der **Polizei-Verwahrstelle** (Blip) gegen Gebühr ab – die Gebühr geht in die Staatskasse. Im MDT kann man Fahrzeuge kostenlos freigeben.
+- **Dashcam** – Sitzt der Beamte im Fahrzeug, schaltet die Live-Ansicht der Leitstelle automatisch auf die Frontkamera. Blaulicht an → Bodycam-Aufnahme startet automatisch mit Markierung „Blaulicht an“.
+- **Hubschrauber-Kamera** – Im Polizeihubschrauber **[E]**: Maus schwenken, Mausrad zoomen, **[N]** Normal/Nachtsicht/Wärmebild, **[L]** Ziel verfolgen, **[H]** Suchscheinwerfer (sehen alle in der Nähe), **[Enter]** Kennzeichen prüfen (Fahndung, gestohlen, Halter). Anzeige mit Straße, Geschwindigkeit und Kennzeichen des Ziels.
+
+### 📋 Ermittlung & Öffentlichkeit
+- **Fahndungsplakate** – MDT → Streifendienst → Plakate: Person wählen (Name und Foto werden übernommen), Grund, Belohnung, „gefährlich“. Die Plakate hängen an den Brettern in der Stadt (Legion Square, Mission Row, Rathaus, Sandy, Paleto) – **[E] ansehen**, über dem Brett steht „GESUCHT (Anzahl)“. Mit **ds_news** erscheint jedes Plakat automatisch als Artikel in der Rubrik „Polizei & Justiz“ (auf Wunsch zusätzlich als TV-Eilmeldung).
+- **Metalldetektor** – Rahmen an Eingängen (Rathaus, Mission Row PD; weitere in `gates`). Wer mit Waffe oder Metall durchgeht, löst Piepen und rotes Licht aus, die Polizei im Dienst bekommt eine Meldung. Geprüft wird auf dem Server.
+
+### 🎓 Personal
+- **Polizei-Akademie** – An der Akademie (Mission Row) **[E]**: Theorieprüfung (zufällige Fragen aus `Config.Streife.Questions`, 80 % zum Bestehen), **Schießstand** (15 Ziele, 10 Treffer nötig) und **Fahrprüfung** (Checkpoints, Zeit und Schaden). Lehrgänge: Grundausbildung, Verkehrsdienst, Luftstaffel (nur von Hand). Im MDT sieht die Leitung alle Beamten mit ihren Lehrgängen und kann sie eintragen/entziehen. Mit `Heli.lehrgang = 'heli'` darf nur die Luftstaffel die Hubschrauber-Kamera nutzen.
+
+**Bitte anpassen:** Koordinaten der Verwahrstelle, der Plakatbretter, der Metalldetektoren, der Akademie, des Schießstands und des Fahrkurses (`config_streife.lua`) – die Standardwerte sind Vorschläge.
+
+## Neu in Version 5.3 – Gesetzbuch im MDT und Bußgeldkatalog aus dem Gesetz
+- **Neues Programm „Gesetzbuch“** auf dem Desktop: alle Gesetze links (Strafrecht, Verkehr, Polizei & Justiz, Zivil & Verwaltung), Suche über alle Gesetze mit Hervorhebung, Filter *nur Bußgeld vor Ort* und *nur Staatsstraftaten*. Strafmaß (HE / $), Führerschein- und Waffenschein-Hinweise sind farbig markiert.
+- **Eine Quelle:** gelesen wird `ds_stadtverwaltung/shared/gesetze.lua` – dieselbe Datei wie ds_doj. Fehlt ds_stadtverwaltung, nimmt ds_polizei `data/gesetze.lua`. Neu einlesen ohne Neustart: `ds_polizei_gesetze` in der Server-Konsole.
+- **Bußgeldkatalog aus dem Gesetz** (`Config.Gesetzbuch.finesFromLaws`): alle Tatbestände mit Geldstrafe, **ohne Haft und ohne Staatsstraftat**, z. B. „§ 22 StVO – Unerlaubtes Parken“. Straftaten mit Haft bleiben beim DOJ.
+- Tatbestände mit Rahmen („bis zu 10.000 $“) bekommen ein Betragsfeld; der Server begrenzt den Betrag immer auf den Rahmen.
+- Bußgeldkatalog mit **Suche**; im Gesetzbuch führt „Bußgeld verhängen“ direkt in den Katalog mit vorausgewähltem Tatbestand.
+- Vor Ort per [ALT] (Bußgeld / Strafzettel) gibt es dieselben Tatbestände; bei Rahmen fragt ein zweiter Dialog den Betrag ab.
+- `Config.Fines` bleibt für Blitzer und als eigener Katalog erhalten (`showOwnFines = true` zeigt ihn zusätzlich).
+
+## Neu in Version 5.2 – Aktenaustausch mit DOJ und Krankenhaus
+Braucht die Resource **ds_akten** (in der `server.cfg` vor ds_polizei starten).
+- MDT-Programm **„Aktenaustausch“**: Ermittlungsakten, Personenakten und Laborgutachten an das DOJ und/oder das Krankenhaus schicken, dort Akten anfordern (z. B. Behandlungsbericht, Blutprobe, Strafregisterauszug), Anfragen beantworten oder ablehnen.
+- Eingegangene Akten als **neue Polizeiakte** übernehmen oder mit Nummer (`PA-00012`) an eine bestehende Akte anhängen.
+- Recht: `Config.Permissions.aktenSenden` (Standard 0), `Config.Akten.requireDuty`, `Config.Akten.takeType`. „Akten & Berichte“ bleibt wie es ist.
+
+## Neu in Version 5.1.2 – Führen/Tragen mit [X] beenden
+
+- **[X]** lässt eine geführte Person los bzw. setzt eine getragene Person ab – auch wenn man sie nicht anvisieren kann (`Config.Interaction.releaseKey`). „Hände hoch“ wird dabei nicht ausgelöst.
+- Ausstempeln lässt eine geführte/getragene Person automatisch los.
+
+## Neu in Version 5.1.1 – Austausch mit dem Rettungsdienst (ds_krankenhaus)
+
+- **Rettungsdienst anfordern:** In der Leitstelle beim Einsatz auf *Rettungsdienst anfordern* → Lage und Priorität eingeben → der Einsatz erscheint sofort in der RD-Leitstelle von `ds_krankenhaus` und ist mit eurem Einsatz verknüpft.
+- Alarmierungen, Notizen und der Abschluss der anderen Seite erscheinen im Einsatzprotokoll (mit Ketten-Symbol). Umgekehrt kann der Rettungsdienst die Polizei anfordern.
+- **Beamter verletzt** (automatische Meldung) alarmiert den Rettungsdienst automatisch mit (`Config.Partner.autoInjured`).
+- **BOS Gemeinsam:** Kanäle in `Config.Radio.sharedChannels` (Standard: 10) dürfen auch Rettungsdienst-Mitarbeiter im Dienst benutzen.
+- Einstellungen: `Config.Partner = { enabled, resource = 'ds_krankenhaus', label = 'Rettungsdienst', short, autoInjured }`. Läuft `ds_krankenhaus` nicht, bleibt die Schaltfläche ausgeblendet.
 
 ## Neu in Version 5.1 – Sprachen, Sky-Phone-Notruf, Pulsmessgerät, neue Symbole
 
 ### Sprachen: English · Deutsch · Polski
-- **Standard ist English** (`Config.Locale = 'en'`), umstellbar auf `'de'` oder `'pl'`.
+- In deiner `config.lua` steht **`Config.Locale = 'de'`** – Redwater bleibt also Deutsch. Für neue Server ist English (`'en'`) der Standard, außerdem gibt es `'pl'`.
 - **Jeder Beamte wählt seine eigene Sprache** im MDT unter *Einstellungen → Sprache · Language · Język* (wird pro Spieler gespeichert). Abschalten mit `Config.AllowPlayerLocale = false`.
 - Übersetzt wird alles, was der Spieler sieht: MDT, Leitstelle, Funkgerät, Labor, Ausdrucke, Wachen-TV, Benachrichtigungen, Menüs ([ALT], ox_lib-Dialoge, Fortschrittsbalken), Blip-Namen, Chat-Hilfen und Tastenbelegungen.
 - Die Übersetzungen liegen in `locales/en.json` und `locales/pl.json`. **Schlüssel = deutscher Text**, Wert = Übersetzung, `{0} {1}` sind Platzhalter. Einfach Werte ändern – fehlt ein Eintrag, erscheint der deutsche Text.
@@ -314,7 +309,10 @@ Im Dienst **[ALT] halten**, auf eine Person oder ein Fahrzeug schauen (rot umran
 - Exporte: Server `exports.ds_polizei:IsCuffed(src)`, `SetCuffed(src, true/false)`; Client `exports.ds_polizei:IsCuffed()`.
 - **Achtung:** Hat ein anderes Script schon Handschellen/Durchsuchen (z. B. Pluto Police Job), nur eins von beiden benutzen – sonst doppelt im Menü. Abschalten: `Config.Interaction.enabled = false`.
 
-## Justizvollzug / Jail (ab 4.5.0)
+## Neu in Version 4.6 – Gefängnisausbruch
+Zone mit `/jailzone` abstecken, schwerer Ausbruch mit Werkzeug, Alarm an die Polizei und Wachen-TV bei Flucht. Ab 4.6.1 kein Zurück-Teleport mehr und 60 Sekunden GPS-Signal der Fußfessel für das PD – Details unten im Abschnitt Justizvollzug unter „Ausbruch und Gefängnis-Zone“.
+
+## Neu in Version 4.5 – Justizvollzug (Jail)
 
 Eigenes Jail-System im **Bolingbroke Penitentiary**. Einstellungen in `Config.Jail`, Rechte in `Config.Permissions` (`jail`, `jailEdit`, `jailRelease`, `jailOffline`, `jailZone`).
 
@@ -368,7 +366,7 @@ exports.ds_polizei:GetJailTime(source)   -- Restzeit in Sekunden
 ```
 Das Gewahrsamsbuch (kurzer Gewahrsam in den Zellen der Wache) bleibt wie bisher ein reines Zellenbuch.
 
-## Wachen-TV (ab 4.5.0)
+## Neu in Version 4.5 – Wachen-TV
 
 Ein Fernseher in der Wache zeigt das **Lagebild** im Wechsel:
 - **Lagebild Leitstelle:** offene Einsätze nach Priorität (Prio 1 blinkt rot), Einheiten im Dienst mit FMS-Status, Zähler (offen, Prio 1, im Dienst, einsatzbereit)
@@ -384,6 +382,145 @@ Das Bild wird nur gezeichnet, wenn jemand in der Nähe ist (`Config.TV.distance`
 
 
 **Lesbarkeit (ab 4.6.2):** Großschrift für den Seiteninhalt (`Config.TV.textScale`, Standard 1.35 – volle Seiten werden automatisch bis Normalgröße zurückgenommen). Und die **Nahansicht**: bis 4 m vor dem Fernseher **[E] Bildschirm ansehen** → Vollbild in deiner Bildschirmauflösung, gestochen scharf. **[←]/[→]** blättern, **[E]/[Backspace]/[ESC]** schließen (`Config.TV.closeView`).
+
+## Neu in Version 4.4 – Ortung, Spinde, SaltyChat/YaCA, Labor-Fixes
+
+### Fahrzeugortung mit GPS-Sender
+- **Jedes Spielerfahrzeug** (aus `owned_vehicles`) hat ab Werk einen GPS-Sender.
+- **MDT → Fahrzeugabfrage → „Fahrzeug orten“:** Ist das Fahrzeug unterwegs, erscheint ein blinkender Punkt auf der Karte, der Wegpunkt wird gesetzt und das Fahrzeug wird 2 Minuten mitverfolgt (Position alle 5 s). Die Abfrage zeigt Straße und Tempo.
+- **Kein Signal**, wenn das Fahrzeug abgestellt ist oder der Sender ausgebaut wurde. Jede Ortung wird protokolliert (wer, wann, Ergebnis).
+- **Sender ausbauen:** `/gpsausbauen` am Fahrzeug (25 s). Danach ist das Fahrzeug nicht mehr ortbar; der Sender landet als Item `gps_sender` im Inventar. Optional braucht man dafür Werkzeug (`Config.GPS.removeTool`).
+- **Sender einbauen:** Item `gps_sender` am Fahrzeug benutzen (15 s).
+- `/gpsende` blendet die Ortung auf der Karte aus. Recht: `Config.Permissions.vehicleTrack`.
+
+### Persönliche Schließfächer
+- Jeder Beamte hat seinen **eigenen Spind** (ox_inventory-Lager pro Charakter, 30 Plätze / 60 kg). Marker + **E** in der Wache. Einstellungen unter `Config.Lockers`.
+
+### Funk mit SaltyChat und YaCA
+- Das Funkgerät läuft jetzt mit **pma-voice, SaltyChat oder YaCA** – `Config.Voice.system = 'auto'` erkennt selbst, was auf dem Server läuft.
+- Polizeikanäle bleiben geschützt: pma-voice per Kanalprüfung, YaCA über gesicherte Frequenzen (Freigabe beim Einstempeln), SaltyChat entzieht die Polizeikanäle beim Ausstempeln.
+
+### Bodycam selbst einschalten
+- Die Bodycam geht **nicht mehr automatisch** beim Einstempeln an (`Config.Bodycam.autoOnDuty = false`). Der Beamte schaltet sie mit **F11** oder dem neuen **Bodycam-Knopf in der MDT-Taskleiste** ein (zeigt „REC“, solange aufgenommen wird).
+
+### Leitstellen-PC in Tablet-Größe
+- Der Leitstellen-PC öffnet jetzt in **Tablet-Größe** statt bildschirmfüllend. Wer das alte Vollbild will: `Config.Dispatch.consoleFullscreen = true`.
+
+### Labor-Fehler behoben
+- **Klemmbretter am Boden:** Das Labor nutzte ein GTA-Szenario, das sein Klemmbrett beim Beenden fallen ließ – die Dinger haben sich am Boden gesammelt. Jetzt hält der Beamte ein eigenes Klemmbrett, das beim Schließen sicher gelöscht wird. Bereits herumliegende Klemmbretter am Labor räumt der Server automatisch weg (alle 2 Minuten und bei jedem Öffnen).
+- **Mehrere Beamte am Labor:** Ohne das Szenario schiebt GTA die Beamten nicht mehr aus der Position. Der Arbeitsradius ist etwas größer (2 m), und es können mehrere Labor-Arbeitsplätze in `Config.Lab.locations` stehen. Wer weggeht, einsteigt oder stirbt, bekommt das Labor sauber geschlossen.
+
+**Neues Item** – in `ox_inventory/data/items.lua` ergänzen:
+```lua
+['gps_sender'] = {
+    label = 'GPS-Sender', weight = 150, stack = true, close = true,
+    description = 'Ortungssender für Fahrzeuge',
+    client = { export = 'ds_polizei.useGpsSender' },
+},
+```
+
+## Installation
+
+1. Ordner `ds_polizei` nach `resources/` kopieren.
+2. In die `server.cfg` **nach** `oxmysql`, `ox_lib`, `es_extended`, `ox_inventory`, `pma-voice` und `ds_staatswirtschaft`:
+   ```
+   ensure ds_polizei
+   ```
+3. Die Datenbanktabellen werden beim ersten Start automatisch angelegt (`sql/install.sql` nur, wenn du es lieber selbst machst).
+4. Items in `ox_inventory/data/items.lua` eintragen:
+   ```lua
+   ['mdt_tablet'] = {
+       label = 'MDT-Tablet', weight = 800, stack = false, close = true,
+       description = 'Dienst-Tablet der Polizei',
+       client = { export = 'ds_polizei.useTablet' },
+   },
+   ['polizeifunk'] = {
+       label = 'Funkgerät', weight = 400, stack = false, close = true,
+       description = 'Digitales Handfunkgerät (BOS)',
+       client = { export = 'ds_polizei.useRadio' },
+   },
+   ['beweistuete'] = {
+       label = 'Beweistüte (leer)', weight = 20, stack = true, close = true,
+       description = 'Zum Sichern von Spuren',
+   },
+   ['beweistuete_voll'] = {
+       label = 'Beweistüte', weight = 50, stack = false, close = true,
+       description = 'Gesichertes Asservat',
+   },
+   -- ab Version 4.1
+   ['fingerabdruckset'] = {
+       label = 'Daktyloskopie-Koffer', weight = 900, stack = false, close = true,
+       description = 'Rußpulver, Pinsel und Folien zum Sichern von Fingerabdrücken',
+       client = { export = 'ds_polizei.useFingerprintKit' },
+   },
+   ['fingerabdruckscanner'] = {
+       label = 'Fingerabdruckscanner', weight = 300, stack = false, close = true,
+       description = 'Mobiler AFIS-Scanner',
+       client = { export = 'ds_polizei.useFingerprintScanner' },
+   },
+   ['schmauchtest'] = {
+       label = 'Schmauchspuren-Set', weight = 50, stack = true, close = true,
+       description = 'Klebestempel für einen Abrieb von den Händen',
+       client = { export = 'ds_polizei.useGsrKit' },
+   },
+   ['mobiler_blitzer'] = {
+       label = 'Mobiler Blitzer', weight = 6000, stack = false, close = true,
+       description = 'Radarmessgerät mit Stativ',
+       client = { export = 'ds_polizei.useMobileRadar' },
+   },
+   ['laserpistole'] = {
+       label = 'Laserpistole', weight = 700, stack = false, close = true,
+       description = 'Lidar-Geschwindigkeitsmesser',
+       client = { export = 'ds_polizei.useLidar' },
+   },
+   -- ab Version 4.4
+   ['gps_sender'] = {
+       label = 'GPS-Sender', weight = 150, stack = true, close = true,
+       description = 'Ortungssender für Fahrzeuge',
+       client = { export = 'ds_polizei.useGpsSender' },
+   },
+   -- ab Version 5.4 (Streifen-Paket)
+   ['alkoholtester'] = {
+       label = 'Atemalkohol-Messgerät', weight = 400, stack = false, close = true,
+       description = 'Atemalkoholtest an Personen ([ALT] → Atemalkoholtest)',
+   },
+   ['drogentest'] = {
+       label = 'Drogenschnelltest', weight = 50, stack = true, close = true,
+       description = 'Speichel-Schnelltest, wird verbraucht',
+   },
+   ['nagelband'] = {
+       label = 'Nagelband', weight = 3000, stack = true, close = true,
+       description = 'Stop-Stick gegen flüchtende Fahrzeuge',
+       client = { export = 'ds_polizei.useSpikes' },
+   },
+   ```
+   Bilder (optional) als `<itemname>.png` nach `ox_inventory/web/images/`.
+5. Die Items z. B. in den Polizei-Shop / die Waffenkammer legen. Die Taschenlampe ist die normale `WEAPON_FLASHLIGHT`.
+
+## Was du anpassen musst
+
+- **Koordinaten** in der `config.lua` (Stempeluhr, Leitstellen-PC, Labor, Asservatenkammer) sind Beispielwerte für Mission Row.
+  Ingame hinstellen und als Admin `/pol_coords` eingeben – die Position landet in der Zwischenablage.
+- **ESX-Gehalt:** Wenn das Gehalt über die Stempeluhr laufen soll (`Config.Duty.paySalary = true`), setze das normale Job-Gehalt der Polizei in der Datenbank (`job_grades.salary`) auf 0, sonst wird doppelt bezahlt.
+- **Rufnamen:** jeder Beamte stellt seinen im MDT unter Einstellungen ein (z. B. „ADAM-12“).
+- **Ränge** für Löschen, Leitstellen-Rechte und Dienstzeit-Übersicht unter `Config.Permissions`.
+
+## Kartenbild für die Live-Map (Kachelkarte, ab 4.2)
+
+Die Live-Map lädt die Karte als **Kacheln** wie Google Maps: Es wird nur der sichtbare Ausschnitt in der passenden
+Auflösung geladen. Das spart Speicher und bleibt beim Reinzoomen so scharf, wie das Ausgangsbild es hergibt.
+
+**Wie scharf es wird, hängt nur vom Ausgangsbild ab.** Die mitgelieferte Karte hat 2216 × 2216 px – das sind gut
+5 Meter pro Pixel, Straßen sieht man, Häuser nicht. Für eine wirklich scharfe Karte:
+
+1. Ein großes GTA-V-Kartenbild besorgen (Satellit oder Atlas, **8192 × 8192 px**, derselbe quadratische Ausschnitt wie die
+   mitgelieferte Karte – dann passen die `bounds` ohne Kalibrieren).
+2. `tools/karte_kacheln.html` im Browser öffnen (Doppelklick), Bild auswählen, „Kacheln erstellen“.
+3. Aus der heruntergeladenen `map_kacheln.zip` den Ordner `map` nach `html/img/` kopieren (alten `map`-Ordner ersetzen).
+4. Ressource neu starten. Bei einem anderen Kartenausschnitt einmal mit dem Lineal-Knopf kalibrieren.
+
+Ohne `html/img/map/` (oder mit `tiles = false` in `Config.LiveMap`) nutzt die Live-Map wie früher das einzelne Bild
+`html/img/map.jpg`. Reinzoomen ist auf die Auflösung der Karte begrenzt, damit man nicht in Pixelmatsch landet.
 
 ## Für andere Scripte
 
@@ -423,42 +560,6 @@ LoveRP Emergency Dispatch kann parallel weiterlaufen. Wenn ihr komplett umstellt
 
 Texte und Farben stehen in `Config.FMS`.
 
-## Performance
+## Hinweis zum Ballistik-Abgleich
 
-- Im Leerlauf (zu Fuß, unbewaffnet) läuft **kein Code pro Frame** – alle Hintergrundprüfungen schlafen 0,4–4 Sekunden.
-- Pro Frame wird nur gearbeitet, wenn es einen Anlass gibt: Waffe in der Hand (Hülsen), Marker in der Nähe (ox_lib-Points, ca. 8 m), Taschenlampe auf Spuren, Lidar, Blitzer aufstellen.
-- Live-Map-Positionen alle 2 s nur an Beamte im Dienst, Kartenkacheln nur für den sichtbaren Ausschnitt, Bodycam-Upload gedrosselt.
-- Rechte, Positionen und Messwerte werden auf dem Server geprüft.
-- Fahrzeugortung sucht nur auf Knopfdruck (und beim Verfolgen alle 5 s für ein Fahrzeug), Labor-Aufräumen alle 2 Minuten.
-- Nicht genutzte Module (Blitzer, Lacksplitter, K9, Bodycam, GPS, Spinde …) lassen sich in der Config abschalten. Eigene Werte im Spiel mit `resmon 1` messen.
-
-## Hinweise
-
-- Der Abgleich funktioniert nur für Hülsen, die nach dem Update auf diese Version gesichert wurden (ältere Asservate haben noch keinen Waffen-Fingerabdruck).
-- Bodycam-Aufnahmen landen im Ordner `bodycam/` der Resource und werden nach `Config.Bodycam.keepDays` Tagen gelöscht.
-- Das Gewahrsamsbuch dokumentiert nur den Gewahrsam in der Wache. Für Haftstrafen gibt es ab 4.5.0 den eingebauten Justizvollzug.
-
-## Geplant
-
-| Version | Funktion |
-|---|---|
-| **5.1** (voraussichtlich) | **Notruf über das Handy** statt `/110` – auf jeden Fall mit SkyPhone, direkt an das LSPD und an eine deutsche Polizeibehörde. |
-| **5.1** (voraussichtlich) | **Pulsgerät**: Item, das der Beamte mitnimmt und benutzt – die Leitstelle sieht, ob es ihm gut geht. |
-| später | Weitere Sprachen: **Englisch** und **Polnisch**. |
-
-Das Jail-System ist früher als geplant mit 4.5.0 gekommen. Planungsstand 07.12.2026, Änderungen vorbehalten.
-
-## Lizenz
-
-ds_polizei steht unter der **GNU General Public License v3.0** – siehe [`LICENSE`](LICENSE).
-
-Du darfst das Script kostenlos nutzen, anpassen und weitergeben. Wer eine veränderte Version weitergibt, muss sie ebenfalls
-unter der GPL-3.0 und mit Quellcode veröffentlichen. Ein verschlüsselter Weiterverkauf (z. B. per Escrow) ist damit nicht erlaubt.
-
-Mitgelieferte Fremdbestandteile behalten ihre eigenen Lizenzen: three.js (MIT, `html/vendor/three/LICENSE`),
-Font Awesome Free (`html/vendor/fontawesome/LICENSE.txt`), Schriften Barlow / Barlow Condensed (SIL Open Font License,
-`html/vendor/fonts/OFL-*.txt`).
-
----
-
-Erstellt von **DiamondShadow** – hauptsächlich mit Hilfe einer KI.
+Der Abgleich funktioniert nur für Hülsen, die nach dem Update auf diese Version gesichert wurden (ältere Asservate haben noch keinen Waffen-Fingerabdruck).

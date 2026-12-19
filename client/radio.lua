@@ -11,7 +11,7 @@ for _, ch in ipairs(Config.Radio.restrictedChannels) do restricted[ch] = true en
 
 local function hasRadio()
     if not Config.Radio.requireItem then return true end
-    return (exports.ox_inventory:Search('count', Config.Items.radio) or 0) > 0
+    return (OXI:Search('count', Config.Items.radio) or 0) > 0
 end
 
 local function channelName(ch)

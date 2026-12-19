@@ -2,6 +2,12 @@
    Klassen in den SVGs: i-w = weiß, i-w2 = halbtransparent, i-d = dunkle Kachelfarbe, i-g = Gold, i-r = Rot, i-b = Blau.
    Unbekannte Programme (z. B. eigene Erweiterungen) behalten ihr Font-Awesome-Symbol. */
 const APP_ICONS = {
+    streife: `<path class="i-w" d="M6 29c0-1.6.9-2.9 2.3-3.4l3.6-1.3 4.3-5.3c.9-1.1 2.2-1.7 3.6-1.7h9.6c1.6 0 3 .8 3.9 2l3.4 4.8 2.7.6c1.6.4 2.6 1.7 2.6 3.3v3.6c0 1-.8 1.8-1.8 1.8H7.8c-1 0-1.8-.8-1.8-1.8z"/>
+        <rect class="i-r" x="17" y="10" width="7" height="4" rx="1.5"/><rect class="i-b" x="24" y="10" width="7" height="4" rx="1.5"/>
+        <circle class="i-d" cx="14" cy="34" r="4"/><circle class="i-d" cx="34" cy="34" r="4"/><rect class="i-d" x="19" y="21" width="10" height="3" rx="1.5" opacity=".6"/>`,
+    aktenaustausch: `<rect class="i-w2" x="4" y="9" width="19" height="25" rx="2.6"/><rect class="i-d" x="8" y="15" width="11" height="2.2" rx="1.1"/><rect class="i-d" x="8" y="20" width="8" height="2.2" rx="1.1" opacity=".6"/>
+        <rect class="i-w" x="25" y="14" width="19" height="25" rx="2.6"/><rect class="i-d" x="29" y="20" width="11" height="2.2" rx="1.1"/><rect class="i-d" x="29" y="25" width="8" height="2.2" rx="1.1" opacity=".6"/>
+        <path class="i-g" d="M14 38.5h7.5v-2.8l5 4.3-5 4.3V41.5H14z"/><path class="i-g" d="M34 9.5h-7.5V6.7l-5 4.3 5 4.3v-2.8H34z"/>`,
     personen: `<rect class="i-w2" x="7" y="9" width="34" height="5" rx="2.5"/><rect class="i-w" x="5" y="12" width="38" height="27" rx="5"/>
         <rect class="i-d" x="9" y="17" width="12" height="16" rx="2.5"/><circle class="i-w2" cx="15" cy="23" r="3.4"/><path class="i-w2" d="M9.8 33c.7-3.6 2.8-5.3 5.2-5.3s4.5 1.7 5.2 5.3z"/>
         <rect class="i-d" x="24" y="18" width="14" height="2.6" rx="1.3"/><rect class="i-d" x="24" y="23.5" width="10" height="2.6" rx="1.3" opacity=".6"/><rect class="i-d" x="24" y="29" width="12" height="2.6" rx="1.3" opacity=".6"/>
@@ -20,6 +26,12 @@ const APP_ICONS = {
         <circle class="i-d" cx="24" cy="22.5" r="5"/><path class="i-d" d="M14.5 36c1-5.6 4.8-8.4 9.5-8.4s8.5 2.8 9.5 8.4z"/>
         <rect class="i-d" x="14" y="38" width="20" height="2" rx="1" opacity=".5"/>
         <path class="i-g" d="M39.5 26.5l1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z"/>`,
+    gesetzbuch: `<path class="i-w2" d="M9 9.5c0-1.9 1.6-3.5 3.5-3.5H37v32H12.5C10.6 38 9 39.6 9 41.5z"/>
+        <path class="i-w" d="M12.5 6H39v30H12.5C10.6 36 9 37.6 9 39.5V9.5C9 7.6 10.6 6 12.5 6z"/><path class="i-w2" d="M12.5 38H39v4H12.5a2 2 0 010-4z"/>
+        <rect class="i-g" x="14" y="6" width="3" height="30"/>
+        <path d="M22 14.5h12M24 14.5l-2.6 6.2M24 14.5l2.6 6.2M32 14.5l-2.6 6.2M32 14.5l2.6 6.2" style="fill:none;stroke:var(--d);stroke-width:1.5;stroke-linecap:round"/>
+        <path class="i-d" d="M21.2 20.7a2.8 1.6 0 005.6 0zM29.2 20.7a2.8 1.6 0 005.6 0z"/><rect class="i-d" x="27.2" y="13" width="1.6" height="13" rx=".8"/><rect class="i-d" x="23.5" y="26" width="9" height="2.2" rx="1.1"/>
+        <rect class="i-g" x="20" y="30.6" width="15" height="1.8" rx=".9" opacity=".8"/>`,
     bussgeld: `<path class="i-w" d="M10 5h28v35l-3.5-2.5-3.5 2.5-3.5-2.5-3.5 2.5-3.5-2.5-3.5 2.5-3.5-2.5L10 40z"/>
         <rect class="i-d" x="15" y="11" width="18" height="2.6" rx="1.3"/><rect class="i-d" x="15" y="16.5" width="12" height="2.6" rx="1.3" opacity=".55"/><rect class="i-d" x="15" y="21.5" width="14" height="2.6" rx="1.3" opacity=".55"/>
         <rect class="i-d" x="15" y="27" width="18" height="1.6" rx=".8" opacity=".35"/>

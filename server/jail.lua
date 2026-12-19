@@ -4,7 +4,7 @@
 local J = Config.Jail
 if not J or not J.enabled then return end
 
-local inv = exports.ox_inventory
+local inv = OXI
 local UNIT = J.unitSeconds or 60
 Jailed = {}   -- [src] = { id, identifier, name, rest, total, grund, last, saveT, arbeit, cd = {}, lastWork }
 

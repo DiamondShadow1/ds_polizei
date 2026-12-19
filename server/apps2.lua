@@ -52,10 +52,38 @@ DS.Action('weaponSearch', function(ctx, data)
         end
     end
 
+    -- Waffen mit Seriennummer bei HEX/ESX (Zusatzdaten liegen in ds_inventar)
+    local okm, metas = pcall(function()
+        return MySQL.query.await([[SELECT m.owner, m.item, m.data, u.identifier, u.firstname, u.lastname FROM ds_inventar_meta m
+            LEFT JOIN users u ON u.identifier = SUBSTRING(m.owner, 3)
+            WHERE m.item LIKE 'WEAPON%' AND (m.data LIKE ? OR CONCAT(u.firstname, ' ', u.lastname) LIKE ?) LIMIT 60]], { like, like })
+    end)
+    for _, r in ipairs(okm and metas or {}) do
+        local meta = DS.Decode(r.data) or {}
+        local name = r.firstname and fullName(r) or '?'
+        local byName = name:lower():find(ql, 1, true) ~= nil
+        if byName or (meta.serial and tostring(meta.serial):lower():find(ql, 1, true)) or (meta.registered and tostring(meta.registered):lower():find(ql, 1, true)) then
+            local key = tostring(meta.serial or '?') .. tostring(r.identifier)
+            if not seen[key] then
+                seen[key] = true
+                local info = GetWeaponInfo(r.item)
+                results[#results + 1] = { weapon = r.item:upper(), label = info.label, caliber = info.caliber, serial = meta.serial, registered = meta.registered,
+                    holder = name, holderId = r.identifier, place = 'Inventar' }
+            end
+        end
+    end
+
     -- Waffen in Lagern / Kofferräumen (ox_inventory-Tabelle)
     local ok, stashes = pcall(function()
         return MySQL.query.await('SELECT owner, name, data FROM ox_inventory WHERE data LIKE ? LIMIT 40', { like })
     end)
+    -- dazu die Lager von ds_inventar (Spinde, Asservatenkammer) bei HEX/ESX
+    local ok2, lager = pcall(function()
+        return MySQL.query.await('SELECT id AS name, data FROM ds_inventar_lager WHERE data LIKE ? LIMIT 40', { like })
+    end)
+    stashes = (ok and stashes) or {}
+    ok = true
+    for _, l in ipairs(ok2 and lager or {}) do stashes[#stashes + 1] = { owner = nil, name = l.name, data = l.data } end
     for _, s in ipairs(ok and stashes or {}) do
         for _, w in ipairs(weaponsIn(DS.Decode(s.data))) do
             if w.serial and w.serial:lower():find(ql, 1, true) then

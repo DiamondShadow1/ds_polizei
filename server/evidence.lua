@@ -3,7 +3,7 @@
 
 local World = {}          -- [id] = { id, type, coords, street, created, data }
 local lastShot, lastBleed = {}, {}
-local inv = exports.ox_inventory
+local inv = OXI
 
 local TYPE_LABEL = {
     casing = 'Patronenhülse', projectile = 'Projektil', blood = 'Blutspur',
@@ -460,7 +460,7 @@ end)
 ---------------------------------------------------------------------
 CreateThread(function()
     if not Config.EvidenceLocker.enabled then return end
-    while GetResourceState('ox_inventory') ~= 'started' do Wait(500) end
+    while not OXI.ready() do Wait(500) end
     local groups = {}
     for job in pairs(Config.Jobs) do groups[job] = Config.EvidenceLocker.minGrade end
     inv:RegisterStash('ds_polizei_asservate', 'Asservatenkammer', Config.EvidenceLocker.slots, Config.EvidenceLocker.weight, false, groups)

@@ -43,6 +43,18 @@ function DS.VoiceDuty(src, onDuty)
     end
 end
 
+-- Gemeinsame Kanäle (z. B. „BOS Gemeinsam“): auch der Rettungsdienst im Dienst darf hinein (ab 5.1.1)
+local shared = {}
+for _, ch in ipairs(Config.Radio.sharedChannels or {}) do shared[ch] = true end
+function DS.RadioAllowed(src, ch)
+    if Duty[src] ~= nil then return true end
+    if shared[ch] and Config.Partner and Config.Partner.enabled ~= false and GetResourceState(Config.Partner.resource or '') == 'started' then
+        local ok, on = pcall(function() return exports[Config.Partner.resource]:IsOnDuty(src) end)
+        return ok and on == true
+    end
+    return false
+end
+
 CreateThread(function()
     Wait(1000)
     system = detect()
@@ -58,7 +70,7 @@ CreateThread(function()
 
     if system == 'pma-voice' then
         for _, ch in ipairs(Config.Radio.restrictedChannels) do
-            try(function() exports[res]:addChannelCheck(ch, function(src) return Duty[src] ~= nil end) end)
+            try(function() exports[res]:addChannelCheck(ch, function(src) return DS.RadioAllowed(src, ch) end) end)
         end
     elseif system == 'yaca' then
         for _, ch in ipairs(Config.Radio.restrictedChannels) do

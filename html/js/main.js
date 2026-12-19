@@ -66,7 +66,7 @@ function boot() {
 function openMDT(data) {
     const modeChanged = S.mode !== data.mode;
     Object.assign(S, {
-        open: true, mode: data.mode, me: data.me, org: data.org, fms: data.fms, fines: data.fines,
+        open: true, mode: data.mode, me: data.me, org: data.org, fms: data.fms, partner: data.partner || null, fines: data.fines,
         recordTypes: data.recordTypes, map: data.map, dutyStart: data.dutyStart, extra: data.extra || {},
         timeOffset: data.serverTime - Math.floor(Date.now() / 1000),
     });

@@ -1,5 +1,15 @@
 -- Kern: Datenbank, gemeinsamer Zustand, Rechte, MDT-Aktionsregister
 DS = DS or {}
+if not Locale then
+    -- shared/locale.lua wurde nicht geladen (meist: neue Version eingespielt, aber kein "refresh" in der Server-Konsole)
+    print('^1[ds_polizei] shared/locale.lua wurde nicht geladen. In der Server-Konsole "refresh" und danach "ensure ds_polizei" eingeben (oder Server neu starten). Bis dahin laufen alle Texte auf Deutsch.^0')
+    Locale = { lang = 'de', dicts = {}, memo = {}, Languages = { { code = 'de', label = 'Deutsch' } } }
+    function Locale.Load(l) Locale.dicts[l] = Locale.dicts[l] or { exact = {}, patterns = {}, raw = {} } return Locale.dicts[l] end
+    function Locale.Translate(s) return s end
+    function Locale.Set() end
+    function Locale.SetPlayer() end
+    T = T or function(s, ...) if select('#', ...) > 0 then return s:format(...) end return s end
+end
 
 Duty        = {}   -- [src] = { identifier, name, start, logId }
 Units       = {}   -- [src] = { src, identifier, name, callsign, grade, gradeLabel, status, call }
@@ -127,9 +137,10 @@ DS.Action('init', { duty = false }, function(ctx)
             canDelete = DS.Can(ctx, 'deleteRecords'),
             canViewAllDuty = DS.Can(ctx, 'viewAllDuty'),
         },
+        partner = (Config.Partner and Config.Partner.enabled ~= false and GetResourceState(Config.Partner.resource or '') == 'started') and { label = Config.Partner.label, short = Config.Partner.short } or nil,
         org = { name = Config.OrgName, short = Config.OrgShort, logo = Config.OrgLogo, wallpaper = Config.MDT.wallpaper, emergency = Config.Dispatch.emergencyCommand },
         fms = fms,
-        fines = Config.Fines,
+        fines = DS.FineCatalog and DS.FineCatalog() or Config.Fines,
         recordTypes = Config.RecordTypes,
         map = { image = Config.LiveMap.image, bounds = Config.LiveMap.bounds, tiles = Config.LiveMap.tiles },
         dutyStart = Duty[ctx.src] and Duty[ctx.src].start or nil,

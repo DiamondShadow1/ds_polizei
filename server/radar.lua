@@ -1,6 +1,6 @@
 -- Verkehrsüberwachung: feste und mobile Blitzer, Laserpistole, Messungen im MDT
 
-local inv = exports.ox_inventory
+local inv = OXI
 local R = Config.Radar
 local Radars = {}            -- [id] = { id, typ, name, x, y, z, h, limit, active, prop, by, byId, created }
 local cooldown = {}

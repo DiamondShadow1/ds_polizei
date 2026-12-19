@@ -1,6 +1,6 @@
 /* Leitstelle: Einsätze, Einheiten, FMS-Status, Zuweisung */
 const PRIO = { 1: ['Prio 1', 'red', '#d93a3f'], 2: ['Prio 2', 'amber', '#e8a317'], 3: ['Prio 3', 'blue', '#2b6fd0'] };
-const ORIGIN = { get notruf() { return 'Notruf ' + ((S.org && S.org.emergency) || '911'); }, telefon: 'Sky Phone (Anruf)', leitstelle: 'Leitstelle', system: 'automatische Meldung', notruf_beamter: 'Notrufknopf Funkgerät', beamter_verletzt: 'automatisch: Beamter verletzt' };
+const ORIGIN = { get notruf() { return 'Notruf ' + ((S.org && S.org.emergency) || '911'); }, telefon: 'Sky Phone (Anruf)', leitstelle: 'Leitstelle', system: 'automatische Meldung', notruf_beamter: 'Notrufknopf Funkgerät', beamter_verletzt: 'automatisch: Beamter verletzt' , partner: 'Partner-Leitstelle' };
 
 function unitBySrc(src) { return S.dispatch.units.find(u => u.src === src); }
 function myUnit() { return unitBySrc(S.me.src); }
@@ -78,12 +78,14 @@ WM.register({
                 <div class="kv" style="margin-top:14px">
                     <div>Eingang</div><div>${fmtTime(c.created)} Uhr (${ago(c.created)})</div>
                     <div>Quelle</div><div>${c.origin === 'telefon' ? '<i class="fa-solid fa-phone-volume"></i> ' : ''}${esc(t(ORIGIN[c.origin] || c.origin))}${c.caller ? ', ' + esc(t(c.caller)) : ''}</div>
+                    ${c.link ? `<div>Verknüpft</div><div><span class="tag blue"><i class="fa-solid fa-link"></i>${esc(c.link.org || c.link.label || '')} #${c.link.id}</span> ${c.origin === 'partner' ? 'angefordert von dort' : 'dort angefordert'}</div>` : ''}
                     ${c.area ? `<div>Standort</div><div>Ungefährer Bereich, ca. ${c.area} m Radius (Funkzelle beim Anruf, kein Live-Standort)</div>` : ''}
                     <div>Meldung</div><div style="white-space:pre-wrap">${esc(c.description || '–')}</div>
                 </div>
                 <div class="btns" style="margin:14px 0">
                     ${c.status === 'offen' ? (mine ? '<button class="btn" data-leave><i class="fa-solid fa-person-walking-arrow-right"></i>Einsatz verlassen</button>' : '<button class="btn primary" data-take><i class="fa-solid fa-hand"></i>Einsatz übernehmen</button>') : ''}
                     ${c.coords ? '<button class="btn" data-wp><i class="fa-solid fa-route"></i>Navigation</button><button class="btn" data-map><i class="fa-solid fa-map-location-dot"></i>Auf Karte</button>' : ''}
+                    ${c.status === 'offen' && S.partner && !c.link ? `<button class="btn" data-partner><i class="fa-solid fa-truck-medical"></i>${esc(t(S.partner.label || 'Partner'))} anfordern</button>` : ''}
                     ${c.status === 'offen' && can ? `<select class="sel-inp" data-prio style="width:110px;height:34px">${[1, 2, 3].map(n => `<option value="${n}" ${n === c.priority ? 'selected' : ''}>Prio ${n}</option>`).join('')}</select>` : ''}
                     ${c.status === 'offen' ? '<button class="btn danger" data-close><i class="fa-solid fa-flag-checkered"></i>Abschließen</button>' : ''}
                 </div>
@@ -95,7 +97,7 @@ WM.register({
                 }).join('') || '<p class="lead">Noch keine Einheit zugewiesen.</p>'}</div>
                 ${can && c.status === 'offen' && free.length ? `<div style="display:flex;gap:8px;margin-top:10px;max-width:460px"><select class="sel-inp" data-unit>${free.map(u => `<option value="${u.src}">${esc(u.callsign)} – ${esc(fmsInfo(u.status).short)}${u.call ? ' (im Einsatz #' + u.call + ')' : ''}</option>`).join('')}</select><button class="btn primary" data-assign>Alarmieren</button></div>` : ''}
                 <h3 class="h">Einsatzprotokoll</h3>
-                <div class="ls-log">${c.notes.slice().reverse().map(n => `<div><time>${fmtTime(n.time)}</time><b>${esc(n.author)}</b><span>${esc(n.text)}</span></div>`).join('') || '<p class="lead">Noch keine Einträge.</p>'}</div>`;
+                <div class="ls-log">${c.notes.slice().reverse().map(n => `<div class="${n.partner ? 'partner' : ''}"><time>${fmtTime(n.time)}</time><b>${n.partner ? '<i class="fa-solid fa-link"></i> ' : ''}${esc(n.author)}</b><span>${esc(n.text)}</span></div>`).join('') || '<p class="lead">Noch keine Einträge.</p>'}</div>`;
 
             const q = s => info.querySelector(s);
             if (q('[data-take]')) q('[data-take]').onclick = () => api('assignUnit', { call: c.id });
@@ -105,6 +107,15 @@ WM.register({
             if (q('[data-prio]')) q('[data-prio]').onchange = e => api('setCallPriority', { call: c.id, priority: Number(e.target.value) });
             if (q('[data-close]')) q('[data-close]').onclick = async () => {
                 if (await dialog(body, { title: `Einsatz #${c.id} abschließen?`, text: 'Alle Einheiten werden aus dem Einsatz entlassen.', confirm: 'Abschließen' })) api('closeCall', { call: c.id });
+            };
+            if (q('[data-partner]')) q('[data-partner]').onclick = async () => {
+                const d = await dialog(body, { title: `${t(S.partner.label)} anfordern`, confirm: 'Anfordern', fields: [
+                    { key: 'text', label: 'Lage / Grund der Anforderung', type: 'textarea', placeholder: 'z. B. Person mit Schussverletzung, ansprechbar' },
+                    { key: 'priority', label: 'Priorität', type: 'select', value: String(c.priority), options: [{ value: '1', label: 'Prio 1 – Sonderrechte' }, { value: '2', label: 'Prio 2 – zügig' }, { value: '3', label: 'Prio 3 – ohne Eile' }] },
+                ] });
+                if (!d) return;
+                const r = await api('partnerRequest', { call: c.id, text: d.text, priority: Number(d.priority) });
+                if (r) toast('Leitstelle', `${t(S.partner.label)} informiert – dort Einsatz #${r.id}.`, 'success');
             };
             if (q('[data-assign]')) q('[data-assign]').onclick = () => api('assignUnit', { call: c.id, src: Number(q('[data-unit]').value) });
             info.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => api('unassignUnit', { call: c.id, src: Number(b.dataset.rm) }));

@@ -1,21 +1,18 @@
--- ds_polizei – Polizei-System für FiveM (ESX Legacy)
--- Copyright (C) 2026 DiamondShadow
--- Lizenz: GNU GPL v3.0 – siehe LICENSE
-
 fx_version 'cerulean'
 game 'gta5'
 lua54 'yes'
 
 name 'ds_polizei'
 author 'DiamondShadow'
-license 'GPL-3.0'
-description 'Polizei-System für ESX: Desktop-MDT, Leitstelle, Funk, Forensik-Labor, Ermittlungen, Verkehrsüberwachung, Waffenkammer, Dienstgarage, Justizvollzug (Jail), Wachen-TV'
-version '5.1.0'
+description 'Polizei-System (Redwater County): Desktop-MDT, Leitstelle, Forensik-Labor mit Fingerabdrücken, Blitzer & Laserpistole, Stempeluhr, Funkgerät, Live-Map, Justizvollzug (Jail), Wachen-TV'
+version '5.4.0'
 
 shared_scripts {
+    'shared/inventar_bridge.lua',
     '@ox_lib/init.lua',
     'config.lua',
     'config_ermittlung.lua',
+    'config_streife.lua',
     'shared/weapons.lua',
     'shared/locale.lua',
 }
@@ -24,9 +21,11 @@ server_scripts {
     '@oxmysql/lib/MySQL.lua',
     'server/bridge.lua',
     'server/main.lua',
+    'server/gesetze.lua',
     'server/duty.lua',
     'server/mdt.lua',
     'server/dispatch.lua',
+    'server/partner.lua',
     'server/evidence.lua',
     'server/extra.lua',
     'server/bodycam.lua',
@@ -48,6 +47,8 @@ server_scripts {
     'server/interaction.lua',
     'server/skyphone.lua',
     'server/puls.lua',
+    'server/akten.lua',
+    'server/streife.lua',
 }
 
 client_scripts {
@@ -74,6 +75,9 @@ client_scripts {
     'client/tv.lua',
     'client/interaction.lua',
     'client/puls.lua',
+    'client/streife.lua',
+    'client/heli.lua',
+    'client/akademie.lua',
 }
 
 ui_page 'html/index.html'
@@ -93,9 +97,19 @@ files {
     'html/vendor/three/*.js',
 }
 
+-- Cfx Asset Escrow: diese Dateien bleiben für Käufer lesbar und editierbar, alle anderen .lua werden verschlüsselt.
+-- (HTML/JS/CSS der Oberfläche kann Escrow grundsätzlich nicht verschlüsseln.)
+escrow_ignore {
+    'config.lua',
+    'config_ermittlung.lua',
+    'config_streife.lua',
+    'shared/weapons.lua',
+    'server/bridge.lua',
+    'client/bridge.lua',
+}
+
 dependencies {
     'es_extended',
     'oxmysql',
     'ox_lib',
-    'ox_inventory',
 }

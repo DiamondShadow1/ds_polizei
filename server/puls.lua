@@ -5,7 +5,7 @@
 local C = Config.Pulse or {}
 if C.enabled == false then return end
 
-local inv = exports.ox_inventory
+local inv = OXI
 local sessions = {}   -- [beamter] = { target, ends, last, saved }
 local nervous = {}    -- [ziel] = { level, at }
 local nervousCd = {}

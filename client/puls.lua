@@ -2,7 +2,7 @@
 local C = Config.Pulse or {}
 if C.enabled == false then return end
 
-local inv = exports.ox_inventory
+local inv = OXI
 local mon = nil          -- laufende Messung (Beamter)
 local attached = false   -- ich werde gerade gemessen
 

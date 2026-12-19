@@ -1,7 +1,7 @@
 -- Erweiterte Forensik: Fingerabdrücke an Fahrzeugen, AFIS + Fingerabdruckscanner, Schmauchspuren, Lacksplitter
 -- Die Spuren laufen über dieselbe Kette wie Hülsen/Blut: sichern → Beweistüte → Labor → Gutachten im MDT
 
-local inv = exports.ox_inventory
+local inv = OXI
 local FP = Config.Fingerprints
 
 MySQL.ready(function()

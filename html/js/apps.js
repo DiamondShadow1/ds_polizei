@@ -464,21 +464,51 @@ WM.register({
         };
         personPicker(body.querySelector('.suggest input'), p => { target = p; drawTarget(); });
 
-        cat.innerHTML = S.fines.map((c, ci) => `<div class="fine-cat"><h3 class="h" style="margin-top:${ci ? 18 : 0}px">${esc(c.category)}</h3>
-            ${c.items.map(it => `<div class="fine-item" data-label="${esc(it.label)}" data-amt="${it.amount}"><span class="box"><i class="fa-solid fa-check"></i></span>${esc(it.label)}<span class="amt">${money(it.amount)}</span></div>`).join('')}</div>`).join('') + `
+        // Ab 5.3: Katalog kann aus dem Gesetzbuch kommen (viele Tatbestände) → Suche, Spannen mit Betragsfeld
+        const fineByLabel = {};
+        S.fines.forEach(c => c.items.forEach(it => (fineByLabel[it.label] = it)));
+        const hasRange = it => it && it.min != null && it.max != null;
+        const amtText = it => hasRange(it) ? (it.min > 0 ? `${money(it.min)} – ${money(it.max)}` : `bis ${money(it.max)}`) : money(it.amount);
+        cat.innerHTML = `<div class="fine-search"><i class="fa-solid fa-magnifying-glass"></i><input class="inp" data-fq placeholder="${esc(t('Tatbestand oder § suchen …'))}"></div>
+            <div data-fl>${S.fines.map((c, ci) => `<div class="fine-cat"><h3 class="h" style="margin-top:${ci ? 18 : 0}px">${esc(c.category)}</h3>
+            ${c.items.map(it => `<div class="fine-item" data-label="${esc(it.label)}" data-amt="${it.amount}"><span class="box"><i class="fa-solid fa-check"></i></span><span class="fl">${esc(it.label)}${it.fs ? ' <span class="tag amber">FS</span>' : ''}${it.ws ? ' <span class="tag amber">WS</span>' : ''}</span>${hasRange(it) ? `<input class="inp fine-amt" type="number" min="${Math.max(1, it.min)}" max="${it.max}" value="${it.max}" title="${esc(amtText(it))}">` : ''}<span class="amt">${amtText(it)}</span></div>`).join('')}</div>`).join('')}
+            <div class="empty" data-fnone style="display:none">${esc(t('Nichts gefunden.'))}</div></div>
             <div class="field" style="margin-top:10px"><label>Ergänzung (optional)</label><input class="inp" data-note placeholder="z. B. Ort, Kennzeichen"></div>
             <div class="fine-total"><div><div class="lead" style="font-size:12px">Gesamtbetrag</div><div class="sum" data-sum>0 $</div></div><div style="flex:1"></div><label style="display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--ink-2)"><input type="checkbox" data-autoprint checked>Bescheid ausdrucken</label><button class="btn primary" data-issue style="height:42px;padding:0 20px"><i class="fa-solid fa-stamp"></i>Bußgeld verhängen</button></div>`;
 
+        const amountOf = i => {
+            const it = fineByLabel[i.dataset.label], inp = i.querySelector('.fine-amt');
+            if (!hasRange(it) || !inp) return Number(i.dataset.amt);
+            return Math.max(Math.max(1, it.min), Math.min(it.max, Math.round(Number(inp.value) || it.max)));
+        };
         const updateSum = () => {
             let sum = 0;
-            cat.querySelectorAll('.fine-item.on').forEach(i => sum += Number(i.dataset.amt));
+            cat.querySelectorAll('.fine-item.on').forEach(i => sum += amountOf(i));
             cat.querySelector('[data-sum]').textContent = money(sum);
         };
-        cat.querySelectorAll('.fine-item').forEach(i => i.onclick = () => {
-            i.classList.toggle('on');
-            if (i.classList.contains('on')) selected.add(i.dataset.label); else selected.delete(i.dataset.label);
+        const setOn = (i, on) => {
+            i.classList.toggle('on', on);
+            if (on) selected.add(i.dataset.label); else selected.delete(i.dataset.label);
+        };
+        cat.querySelectorAll('.fine-item').forEach(i => i.onclick = e => {
+            if (e.target.closest('.fine-amt')) return;
+            setOn(i, !i.classList.contains('on'));
             updateSum();
         });
+        cat.querySelectorAll('.fine-amt').forEach(inp => {
+            inp.oninput = updateSum;
+            inp.onchange = () => { inp.value = amountOf(inp.closest('.fine-item')); updateSum(); };
+        });
+        cat.querySelector('[data-fq]').oninput = e => {
+            const words = e.target.value.toLowerCase().split(/\s+/).filter(Boolean);
+            let any = false;
+            cat.querySelectorAll('.fine-cat').forEach(c => {
+                let vis = 0;
+                c.querySelectorAll('.fine-item').forEach(i => { const ok = !words.length || words.every(w => i.dataset.label.toLowerCase().includes(w)) || i.classList.contains('on'); i.style.display = ok ? '' : 'none'; if (ok) vis++; });
+                c.style.display = vis ? '' : 'none'; if (vis) any = true;
+            });
+            cat.querySelector('[data-fnone]').style.display = any ? 'none' : '';
+        };
 
         async function recent() {
             const rows = await api('listFines', {}, true) || [];
@@ -490,7 +520,9 @@ WM.register({
         cat.querySelector('[data-issue]').onclick = async () => {
             if (!target) return toast('Bußgeld', 'Bitte zuerst die betroffene Person auswählen.', 'warning');
             if (!selected.size) return toast('Bußgeld', 'Mindestens einen Tatbestand auswählen.', 'warning');
-            const res = await api('issueFine', { identifier: target.identifier, name: target.name, items: [...selected], note: cat.querySelector('[data-note]').value });
+            const amounts = {};
+            cat.querySelectorAll('.fine-item.on').forEach(i => { if (hasRange(fineByLabel[i.dataset.label])) amounts[i.dataset.label] = amountOf(i); });
+            const res = await api('issueFine', { identifier: target.identifier, name: target.name, items: [...selected], amounts, note: cat.querySelector('[data-note]').value });
             if (!res) return;
             toast('Bußgeld verhängt', res.paid ? `${money(res.total)} wurden eingezogen.` : res.online ? `${money(res.total)} offen – Konto nicht gedeckt.` : `${money(res.total)} offen – wird beim nächsten Login eingezogen.`, res.paid ? 'success' : 'warning');
             if (res.id && cat.querySelector('[data-autoprint]').checked) printDoc('bussgeld', res.id);
@@ -501,7 +533,14 @@ WM.register({
             recent();
         };
 
-        win.onArgs = a => { if (a.person) { target = a.person; drawTarget(); } };
+        win.onArgs = a => {
+            if (a.person) { target = a.person; drawTarget(); }
+            if (a.fine) {
+                const i = [...cat.querySelectorAll('.fine-item')].find(x => x.dataset.label === a.fine);
+                if (i) { setOn(i, true); updateSum(); i.scrollIntoView({ block: 'center' }); i.classList.add('flash'); setTimeout(() => i.classList.remove('flash'), 1400); }
+                else toast('Bußgeld', t('Dieser Tatbestand ist nicht im Bußgeldkatalog.'), 'warning');
+            }
+        };
         drawTarget();
         recent();
         if (args) win.onArgs(args);

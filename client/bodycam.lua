@@ -167,11 +167,22 @@ local function startLive(info)
                 ped = GetPlayerPed(player)
             end
             if ped ~= focusPed then SetFocusEntity(ped) focusPed = ped end
-            local pos = GetPedBoneCoords(ped, 24818, 0.0, 0.0, 0.0)
-            local hdg = GetEntityHeading(ped)
-            local r = math.rad(hdg)
-            SetCamCoord(cam, pos.x - math.sin(r) * 0.32, pos.y + math.cos(r) * 0.32, pos.z + 0.04)
-            SetCamRot(cam, -6.0, 0.0, hdg, 2)
+            local DASH = Config.Streife and Config.Streife.Dashcam
+            local veh = (DASH and DASH.enabled ~= false and DASH.liveInVehicle ~= false) and GetVehiclePedIsIn(ped, false) or 0
+            if veh ~= 0 then
+                -- Dashcam: Frontkamera im Streifenwagen
+                local o = DASH.offset or vec3(0.0, 0.55, 0.62)
+                local p = GetOffsetFromEntityInWorldCoords(veh, o.x, o.y, o.z)
+                local vr = GetEntityRotation(veh, 2)
+                SetCamCoord(cam, p.x, p.y, p.z)
+                SetCamRot(cam, vr.x - 4.0, vr.y, vr.z, 2)
+            else
+                local pos = GetPedBoneCoords(ped, 24818, 0.0, 0.0, 0.0)
+                local hdg = GetEntityHeading(ped)
+                local r = math.rad(hdg)
+                SetCamCoord(cam, pos.x - math.sin(r) * 0.32, pos.y + math.cos(r) * 0.32, pos.z + 0.04)
+                SetCamRot(cam, -6.0, 0.0, hdg, 2)
+            end
             HideHudAndRadarThisFrame()
             Wait(0)
         end

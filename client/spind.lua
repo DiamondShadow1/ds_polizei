@@ -14,7 +14,7 @@ for _, l in ipairs(L.locations) do
                 if not shown then lib.showTextUI('[E] ' .. (l.label or 'Mein Spind'), { position = 'left-center', icon = 'box-archive' }) shown = true end
                 if IsControlJustReleased(0, 38) then
                     lib.hideTextUI() shown = false
-                    exports.ox_inventory:openInventory('stash', 'ds_polizei_spind')
+                    OXI:openInventory('stash', 'ds_polizei_spind')
                 end
             elseif shown and self.isClosest then
                 lib.hideTextUI() shown = false

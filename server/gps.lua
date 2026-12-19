@@ -109,8 +109,8 @@ lib.callback.register('ds_polizei:gpsCheck', function(src, netId)
     local veh, plate = nearVehicle(src, netId)
     if not veh then return nil end
     local state = senderState(plate)
-    local hasTool = not G.removeTool or (exports.ox_inventory:Search(src, 'count', G.removeTool) or 0) > 0
-    local hasSender = (exports.ox_inventory:Search(src, 'count', Config.Items.gpsSender) or 0) > 0
+    local hasTool = not G.removeTool or (OXI:Search(src, 'count', G.removeTool) or 0) > 0
+    local hasSender = (OXI:Search(src, 'count', Config.Items.gpsSender) or 0) > 0
     return { plate = plate, state = state, hasTool = hasTool, hasSender = hasSender }
 end)
 
@@ -118,15 +118,15 @@ lib.callback.register('ds_polizei:gpsRemove', function(src, netId)
     local veh, plate = nearVehicle(src, netId)
     if not veh then return false, 'Kein Fahrzeug in der Nähe.' end
     if senderState(plate) ~= 'aktiv' then return false, 'In diesem Fahrzeug ist kein GPS-Sender verbaut.' end
-    if G.removeTool and (exports.ox_inventory:Search(src, 'count', G.removeTool) or 0) < 1 then
+    if G.removeTool and (OXI:Search(src, 'count', G.removeTool) or 0) < 1 then
         return false, 'Dafür brauchst du Werkzeug.'
     end
     local x = ESX.GetPlayerFromId(src)
     MySQL.insert.await([[INSERT INTO ds_polizei_gps (plate, ausgebaut, ausgebaut_am, ausgebaut_von) VALUES (?, 1, ?, ?)
         ON DUPLICATE KEY UPDATE ausgebaut = 1, ausgebaut_am = VALUES(ausgebaut_am), ausgebaut_von = VALUES(ausgebaut_von)]],
         { plate, os.time(), x and x.identifier or '' })
-    if G.giveSenderOnRemove and exports.ox_inventory:CanCarryItem(src, Config.Items.gpsSender, 1) then
-        exports.ox_inventory:AddItem(src, Config.Items.gpsSender, 1)
+    if G.giveSenderOnRemove and OXI:CanCarryItem(src, Config.Items.gpsSender, 1) then
+        OXI:AddItem(src, Config.Items.gpsSender, 1)
     end
     return true, plate
 end)
@@ -137,7 +137,7 @@ lib.callback.register('ds_polizei:gpsInstall', function(src, netId)
     local state = senderState(plate)
     if state == 'keiner' then return false, 'Das Fahrzeug ist nicht zugelassen – kein Sender möglich.' end
     if state == 'aktiv' then return false, 'Das Fahrzeug hat bereits einen GPS-Sender.' end
-    if not exports.ox_inventory:RemoveItem(src, Config.Items.gpsSender, 1) then return false, 'Du hast keinen GPS-Sender dabei.' end
+    if not OXI:RemoveItem(src, Config.Items.gpsSender, 1) then return false, 'Du hast keinen GPS-Sender dabei.' end
     MySQL.update.await('UPDATE ds_polizei_gps SET ausgebaut = 0, eingebaut_am = ? WHERE plate = ?', { os.time(), plate })
     return true, plate
 end)

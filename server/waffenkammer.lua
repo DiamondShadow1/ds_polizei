@@ -39,7 +39,7 @@ end
 
 --- Slot einer Dienstwaffe im Inventar des Beamten (nach Seriennummer)
 local function findSlot(src, weapon, serial)
-    local ok, slots = pcall(function() return exports.ox_inventory:Search(src, 'slots', weapon, { serial = serial }) end)
+    local ok, slots = pcall(function() return OXI:Search(src, 'slots', weapon, { serial = serial }) end)
     if ok and type(slots) == 'table' then
         for _, s in pairs(slots) do if type(s) == 'table' and s.slot then return s.slot end end
     end
@@ -47,7 +47,7 @@ local function findSlot(src, weapon, serial)
 end
 
 local function countItem(src, name)
-    local ok, n = pcall(function() return exports.ox_inventory:Search(src, 'count', name) end)
+    local ok, n = pcall(function() return OXI:Search(src, 'count', name) end)
     return ok and (tonumber(n) or 0) or 0
 end
 
@@ -95,7 +95,7 @@ lib.callback.register('ds_polizei:armoryIssue', function(src, weapon)
     if #open >= (A.maxPerType or 1) then
         return false, ('Du hast schon eine %s ausgegeben (%s). Erst zurückgeben oder als verloren melden.'):format(w.label, open[1].serial)
     end
-    if not exports.ox_inventory:CanCarryItem(src, weapon, 1) then return false, 'Kein Platz im Inventar.' end
+    if not OXI:CanCarryItem(src, weapon, 1) then return false, 'Kein Platz im Inventar.' end
 
     local holder, cs = holderLabel(ctx)
     local id = MySQL.insert.await([[INSERT INTO ds_polizei_waffenkammer (waffe, label, identifier, name, callsign, ausgegeben)
@@ -104,7 +104,7 @@ lib.callback.register('ds_polizei:armoryIssue', function(src, weapon)
     local serial = ('%s-%s-%05d'):format(A.serialPrefix or 'PD', os.date('%y'), id)
     MySQL.update.await('UPDATE ds_polizei_waffenkammer SET serial = ? WHERE id = ?', { serial, id })
 
-    local ok = exports.ox_inventory:AddItem(src, weapon, 1, {
+    local ok = OXI:AddItem(src, weapon, 1, {
         serial = serial,
         registered = ('%s · %s'):format(Config.OrgShort, holder),
         description = T(('Dienstwaffe %s – ausgegeben an %s'):format(Config.OrgShort, holder)),
@@ -124,7 +124,7 @@ end)
 local function returnOne(src, ctx, row)
     local slot = findSlot(src, row.waffe, row.serial)
     if not slot then return false end
-    if not exports.ox_inventory:RemoveItem(src, row.waffe, 1, nil, slot) then return false end
+    if not OXI:RemoveItem(src, row.waffe, 1, nil, slot) then return false end
     MySQL.update.await("UPDATE ds_polizei_waffenkammer SET status = 'zurueck', zurueck = ? WHERE id = ?", { os.time(), row.id })
     return true
 end
@@ -158,8 +158,8 @@ lib.callback.register('ds_polizei:armoryEquip', function(src, name)
     if ctx.grade < (e.grade or 0) then return false, 'Dein Rang reicht dafür nicht aus.' end
     local need = (e.count or 1) - countItem(src, e.name)
     if need <= 0 then return false, ('Du hast schon genug %s dabei.'):format(e.label) end
-    if not exports.ox_inventory:CanCarryItem(src, e.name, need) then return false, 'Kein Platz im Inventar.' end
-    exports.ox_inventory:AddItem(src, e.name, need)
+    if not OXI:CanCarryItem(src, e.name, need) then return false, 'Kein Platz im Inventar.' end
+    OXI:AddItem(src, e.name, need)
     return true, need
 end)
 
